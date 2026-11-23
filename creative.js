@@ -1,8 +1,9 @@
 // The Easter egg. The site has two sides:
-//   professional (default): the bare Comic Sans document.
-//   creative: a neon, matte-painted, deeply unserious 1970s feature presentation.
+//   professional (default): the Comic Sans document whose words fall down.
+//   creative: an early-2000s homepage from a free screensaver CD, sincere and silly at once.
 // Ways in: click the tiny grey =^.^= in the footer, or type "house" anywhere on the page.
 // The chosen side is remembered (localStorage) so it follows you onto the blog pages.
+// All drawings below are original SVG.
 (function () {
   var html = document.documentElement;
   var KEY = 'kaiya-mode';
@@ -10,45 +11,84 @@
 
   function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
 
-  var TICKER = '★ NOW SHOWING ★ KAIYA PATEL in “THE PORTFOLIO” ★ filmed in GENUINE NEON-O-VISION™ ★ ' +
-    'the professional side has been locked in the attic ★ RATED F FOR FUN ★ ' +
-    'a sunset so sincere it is basically a joke ★ no cats were consulted ★ ';
-  var SUBS = [
-    '[a sunset that was painted on a Tuesday]',
-    '[the camera zooms in for no reason]',
-    '[nostalgia intensifies]',
-    '[everyone gasps politely]',
-    '[a single tear, applied by the makeup department]',
-    '[this is still a portfolio]',
-    '[ominous organ music, but upbeat]',
-    '[the eye is just here to support you]',
-    '[cut to: the same shot again]',
-    '[the sun is wearing sunglasses for legal reasons]'
+  var TICKER = '★彡 WELCOME 2 MY HOMEPAGE 彡★ best viewed in 800x600 ★ ' +
+    'click the sky for free stickers ★ the professional side is taking a nap ★ ' +
+    'this site is under construction forever ★ please sign my guestbook (there is no guestbook) ★ ';
+  var SAYS = [
+    'hi-hi!', 'welcome!!', 'u look nice today', 'this is a portfolio',
+    'she made all of this', 'click the sky :)', 'do not press the pink button',
+    'the banana is watching', 'drink water', 'i am a flower'
   ];
   var ASIDES = [' (a masterpiece, reportedly)', ' (the sequel nobody asked for)', " (director’s cut)",
-    ' (now in colour)', ' (based on a true story, loosely)'];
+    ' (now with 3D)', ' (fan favourite)'];
+  var STICKER_COLORS = ['#ffe600', '#ff4fa0', '#3ddc4a', '#19d3ff', '#a020f0', '#ff9900'];
 
-  var EYE = '<svg viewBox="0 0 100 60" aria-hidden="true"><path d="M2 30 Q50 -14 98 30 Q50 74 2 30Z" fill="#fff4dc" stroke="#1a0033" stroke-width="4"/>' +
-    '<g class="pupil"><circle cx="50" cy="30" r="17" fill="#00f0ff"/><circle cx="50" cy="30" r="8" fill="#1a0033"/><circle cx="45" cy="25" r="3" fill="#fff"/></g>' +
-    '<path class="lid" d="M2 30 Q50 -14 98 30 Q50 74 2 30Z" fill="none" stroke="#ff2d95" stroke-width="4"/></svg>';
-  var LIPS = '<svg viewBox="0 0 100 50" aria-hidden="true"><path d="M4 24 Q22 2 38 12 Q50 4 62 12 Q78 2 96 24 Q74 50 50 48 Q26 50 4 24Z" fill="#ff2d95" stroke="#1a0033" stroke-width="4"/>' +
-    '<path d="M10 24 Q50 34 90 24" fill="none" stroke="#1a0033" stroke-width="3"/><path d="M28 14 q6 -3 10 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
-  var CLOUD = '<svg viewBox="0 0 150 80" aria-hidden="true"><path d="M20 66 Q2 64 6 48 Q4 30 26 32 Q30 10 54 16 Q70 0 92 14 Q118 8 122 32 Q146 32 144 52 Q144 68 122 66Z" fill="#fff4dc" stroke="#7a00ff" stroke-width="4"/>' +
-    '<circle cx="58" cy="42" r="4" fill="#1a0033"/><circle cx="92" cy="42" r="4" fill="#1a0033"/><path d="M64 52 Q75 62 86 52" stroke="#1a0033" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-    '<circle cx="46" cy="52" r="6" fill="#ff5ec4" opacity=".6"/><circle cx="104" cy="52" r="6" fill="#ff5ec4" opacity=".6"/></svg>';
-  var SUN = '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="hs" cx="50%" cy="40%"><stop offset="0" stop-color="#fff7a8"/><stop offset=".6" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff8a00"/></radialGradient></defs>' +
-    '<circle cx="100" cy="100" r="92" fill="url(#hs)"/>' +
-    '<rect x="44" y="72" width="48" height="30" rx="12" fill="#1a0033"/><rect x="108" y="72" width="48" height="30" rx="12" fill="#1a0033"/><path d="M92 82 h16" stroke="#1a0033" stroke-width="6"/>' +
-    '<path d="M52 78 l14 0" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/><path d="M116 78 l14 0" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>' +
-    '<path d="M66 130 Q100 160 134 130" stroke="#1a0033" stroke-width="7" fill="none" stroke-linecap="round"/></svg>';
+  // Googly eye: a white ball with a pupil that jiggles toward the cursor.
+  function eye(cx, cy, r) {
+    return '<g class="googly" data-cx="' + cx + '" data-cy="' + cy + '" data-r="' + r + '">' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#fff" stroke="#16134a" stroke-width="2"/>' +
+      '<circle class="pupil" cx="' + cx + '" cy="' + cy + '" r="' + (r * .5) + '" fill="#16134a"/>' +
+      '<circle cx="' + (cx - r * .35) + '" cy="' + (cy - r * .4) + '" r="' + (r * .18) + '" fill="#fff" opacity=".9"/></g>';
+  }
+  var LEMON = '<svg viewBox="0 0 120 90" aria-hidden="true"><defs>' +
+    '<radialGradient id="hl" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fffbd0"/><stop offset=".35" stop-color="#ffe600"/><stop offset="1" stop-color="#c99a00"/></radialGradient></defs>' +
+    '<path d="M6 46 Q10 40 16 38 Q34 8 66 10 Q100 12 108 40 Q114 42 116 46 Q112 50 106 52 Q96 82 60 82 Q24 82 16 54 Q10 52 6 46Z" fill="url(#hl)"/>' +
+    '<ellipse cx="44" cy="26" rx="16" ry="6" fill="#fff" opacity=".7" transform="rotate(-18 44 26)"/></svg>';
+  var BANANA = '<svg viewBox="0 0 160 110" aria-hidden="true"><defs>' +
+    '<linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset=".45" stop-color="#ffd600"/><stop offset="1" stop-color="#d79b00"/></linearGradient></defs>' +
+    '<path d="M10 22 Q4 16 12 12 L18 16 Q40 78 96 80 Q132 80 150 58 Q156 60 152 68 Q128 104 84 102 Q26 98 10 22Z" fill="url(#hb)" stroke="#7a5200" stroke-width="2"/>' +
+    '<path d="M10 22 Q4 16 12 12 L18 16Z" fill="#5a3a00"/>' +
+    '<path d="M30 40 Q50 80 96 86" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>' +
+    eye(78, 80, 11) + eye(102, 80, 11) +
+    '<path d="M82 94 Q92 100 102 94" stroke="#16134a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  var FLOWER = (function () {
+    var petals = '';
+    for (var i = 0; i < 12; i++) {
+      petals += '<ellipse cx="60" cy="30" rx="10" ry="22" fill="#fff" stroke="#c9b8ff" stroke-width="2" transform="rotate(' + (i * 30) + ' 60 56)"/>';
+    }
+    return '<svg viewBox="0 0 120 170" aria-hidden="true"><defs>' +
+      '<radialGradient id="hf" cx="40%" cy="35%"><stop offset="0" stop-color="#fff59a"/><stop offset=".6" stop-color="#ffb300"/><stop offset="1" stop-color="#e07800"/></radialGradient></defs>' +
+      '<path d="M60 90 Q54 130 62 170" stroke="#2fa83a" stroke-width="8" fill="none"/>' +
+      '<path d="M58 130 Q30 112 22 126 Q38 140 58 134Z" fill="#3ddc4a" stroke="#1d7a27" stroke-width="2"/>' +
+      petals + '<circle cx="60" cy="56" r="24" fill="url(#hf)" stroke="#a05400" stroke-width="2"/>' +
+      eye(51, 52, 7) + eye(69, 52, 7) +
+      '<path d="M50 66 Q60 76 70 66" stroke="#16134a" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="44" cy="64" r="4" fill="#ff4fa0" opacity=".5"/><circle cx="76" cy="64" r="4" fill="#ff4fa0" opacity=".5"/></svg>';
+  })();
+  function fish(body, fin) {
+    return '<svg viewBox="0 0 100 60" aria-hidden="true">' +
+      '<path d="M78 30 L98 12 L94 30 L98 48Z" fill="' + fin + '" stroke="#16134a" stroke-width="2"/>' +
+      '<ellipse cx="44" cy="30" rx="38" ry="22" fill="' + body + '" stroke="#16134a" stroke-width="2"/>' +
+      '<path d="M40 9 Q50 -2 62 12" fill="' + fin + '" stroke="#16134a" stroke-width="2"/>' +
+      '<path d="M30 12 Q24 30 30 48 M44 9 Q38 30 44 51" stroke="#fff" stroke-width="5" fill="none" opacity=".75"/>' +
+      '<ellipse cx="30" cy="20" rx="12" ry="4" fill="#fff" opacity=".6"/>' +
+      eye(18, 26, 7) + '<path d="M8 36 Q12 40 16 37" stroke="#16134a" stroke-width="2" fill="none"/></svg>';
+  }
+  var HILLS = '<svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><defs>' +
+    '<linearGradient id="hh1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe05a"/><stop offset="1" stop-color="#1f7a2a"/></linearGradient>' +
+    '<linearGradient id="hh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ccf3c"/><stop offset="1" stop-color="#0f5a1c"/></linearGradient></defs>' +
+    '<path d="M0 140 Q260 40 560 120 T1000 90 V300 H0Z" fill="url(#hh1)"/>' +
+    '<path d="M0 220 Q300 120 640 200 T1000 170 V300 H0Z" fill="url(#hh2)"/></svg>';
+  function smiley(color) {
+    var id = 'g' + Math.random().toString(36).slice(2, 8);
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs>' +
+      '<filter id="' + id + '"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" result="n"/>' +
+      '<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 3 -1.6"/>' +
+      '<feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="screen"/></filter></defs>' +
+      '<circle cx="32" cy="32" r="30" fill="#fff"/>' +
+      '<circle cx="32" cy="32" r="27" fill="' + color + '" filter="url(#' + id + ')"/>' +
+      '<ellipse cx="23" cy="25" rx="3.5" ry="6" fill="#16134a"/><ellipse cx="41" cy="25" rx="3.5" ry="6" fill="#16134a"/>' +
+      '<path d="M18 37 Q32 52 46 37" stroke="#16134a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+  }
 
-  var built = false, subTimer, zoomTimer;
+  var built = false, sayTimer, googlies = [];
+  var mouse = { x: innerWidth / 2, y: innerHeight / 2 };
 
   function loadFonts() {
     if (document.getElementById('h-fonts')) return;
     var l = document.createElement('link');
     l.id = 'h-fonts'; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Monoton&family=Righteous&family=Shrikhand&display=swap';
+    l.href = 'https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gloria+Hallelujah&display=swap';
     document.head.appendChild(l);
   }
 
@@ -62,40 +102,43 @@
   function build() {
     if (built) return;
     built = true;
-    var set = el('div'); set.id = 'hausu'; set.setAttribute('aria-hidden', 'false');
+    var set = el('div'); set.id = 'hausu'; set.setAttribute('aria-hidden', 'true');
     set.appendChild(el('div', 'h-layer h-sky'));
-    set.appendChild(el('div', 'h-rays'));
-    set.appendChild(el('div', 'h-sun', SUN));
-    set.appendChild(el('div', 'h-layer h-sea'));
-    var eye = el('div', 'h-float h-eye', EYE); set.appendChild(eye);
-    set.appendChild(el('div', 'h-float h-lips', LIPS));
-    set.appendChild(el('div', 'h-float h-cloud', CLOUD));
-    set.appendChild(el('div', 'h-layer h-grain'));
-    set.appendChild(el('div', 'h-layer h-scan'));
-    set.appendChild(el('div', 'h-layer h-vignette'));
-    var tick = el('div', 'h-ticker'); tick.setAttribute('aria-hidden', 'true');
+    set.appendChild(el('div', 'h-rainbow'));
+    set.appendChild(el('div', 'h-cloud c1'));
+    set.appendChild(el('div', 'h-cloud c2'));
+    set.appendChild(el('div', 'h-cloud c3'));
+    set.appendChild(el('div', 'h-hills', HILLS));
+    set.appendChild(el('div', 'h-float h-lemon', LEMON));
+    set.appendChild(el('div', 'h-float h-banana', BANANA));
+    set.appendChild(el('div', 'h-float h-fish f1', fish('#ff9900', '#19d3ff')));
+    set.appendChild(el('div', 'h-float h-fish f2', fish('#ff4fa0', '#ffe600')));
+    set.appendChild(el('div', 'h-float h-flower', FLOWER));
+    var say = el('div', 'h-say'); say.textContent = SAYS[0]; set.appendChild(say);
+    var tick = el('div', 'h-ticker');
     tick.appendChild(el('span', '', TICKER + TICKER)); set.appendChild(tick);
-    var sub = el('div', 'h-sub'); sub.textContent = SUBS[0]; set.appendChild(sub);
     var btns = el('div', 'h-btns');
-    var back = el('button', 'h-btn'); back.type = 'button'; back.textContent = '↩ return to respectability';
+    var back = el('button', 'h-btn'); back.type = 'button'; back.textContent = '↩ back to being professional';
     back.addEventListener('click', function (e) { flip(false, e); });
     var press = el('button', 'h-btn danger'); press.type = 'button'; press.textContent = 'do NOT press';
     press.addEventListener('click', function () {
       press.textContent = 'oh no';
-      sub.textContent = '[gravity has been notified]';
+      stopShow();
+      say.classList.remove('out'); say.textContent = 'uh oh';
       var d = document.querySelector('.doc'); if (d) d.classList.add('falling');
-      stopShow(); if (window.letGo) window.letGo();
+      if (window.letGo) window.letGo();
     });
-    btns.appendChild(back); btns.appendChild(press); set.appendChild(btns);
+    btns.appendChild(back); btns.appendChild(press);
     document.body.insertBefore(set, document.body.firstChild);
+    document.body.appendChild(btns);
 
-    // Film credits around the name, and asides on the work list. Hidden on the professional side.
+    // Homepage credits around the name, and asides on the work list. Hidden on the professional side.
     var doc = document.querySelector('.doc');
     var h1 = doc && doc.querySelector('h1');
     if (h1 && !doc.querySelector('.credit')) {
       var home = h1.textContent.trim() === 'Kaiya Patel';
-      var pre = el('span', 'credit'); pre.textContent = home ? 'a totally serious production presents' : 'meanwhile, in the blog';
-      var post = el('span', 'credit after'); post.textContent = '★ in glorious neon-o-vision ★';
+      var pre = el('span', 'credit'); pre.textContent = home ? '~*~ welcome to the official homepage of ~*~' : '~*~ a blog post ~*~';
+      var post = el('span', 'credit after', 'est. 2026 · you are visitor no.<span class="counter">000417</span>');
       h1.parentNode.insertBefore(pre, h1);
       h1.parentNode.insertBefore(post, h1.nextSibling);
     }
@@ -111,16 +154,44 @@
       });
     }
 
-    // The eye watches the cursor (politely).
-    var pupil = eye.querySelector('.pupil');
-    window.addEventListener('pointermove', function (e) {
-      if (!html.classList.contains('creative')) return;
-      var r = eye.getBoundingClientRect();
-      var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      var d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 200);
-      pupil.setAttribute('transform', 'translate(' + (dx / d * 18 * k).toFixed(1) + ' ' + (dy / d * 8 * k).toFixed(1) + ')');
-      if (!still) sparkle(e.clientX, e.clientY);
+    // Every googly eye on the set.
+    set.querySelectorAll('.googly').forEach(function (g) {
+      googlies.push({ g: g, p: g.querySelector('.pupil'), cx: +g.dataset.cx, cy: +g.dataset.cy, r: +g.dataset.r, x: 0, y: 0, vx: 0, vy: 0 });
     });
+
+    window.addEventListener('pointermove', function (e) {
+      mouse.x = e.clientX; mouse.y = e.clientY;
+      if (html.classList.contains('creative') && !still) sparkle(e.clientX, e.clientY);
+    });
+    // Click the sky (not the content, not a button) to slap down a glitter smiley sticker.
+    document.addEventListener('click', function (e) {
+      if (!html.classList.contains('creative')) return;
+      if (e.target.closest('.doc, a, button, .h-btns, .foot')) return;
+      var s = el('div', 'h-sticker', smiley(STICKER_COLORS[Math.floor(Math.random() * STICKER_COLORS.length)]));
+      s.style.left = (e.clientX + scrollX) + 'px'; s.style.top = (e.clientY + scrollY) + 'px';
+      s.style.setProperty('--rot', (Math.random() * 50 - 25) + 'deg');
+      document.body.appendChild(s);
+      var all = document.querySelectorAll('.h-sticker');
+      if (all.length > 40) all[0].remove();
+    });
+  }
+
+  // Googly physics: each pupil is pulled toward the cursor and wobbles on a spring.
+  function jiggle() {
+    if (!html.classList.contains('creative')) return;
+    googlies.forEach(function (o) {
+      var b = o.g.getBoundingClientRect();
+      var dx = mouse.x - (b.left + b.width / 2), dy = mouse.y - (b.top + b.height / 2);
+      var d = Math.hypot(dx, dy) || 1, max = o.r * .48;
+      var tx = dx / d * max, ty = dy / d * max + 1.5; // a little gravity
+      o.vx = (o.vx + (tx - o.x) * .08) * .86;
+      o.vy = (o.vy + (ty - o.y) * .08) * .86;
+      o.x += o.vx; o.y += o.vy;
+      var m = Math.hypot(o.x, o.y);
+      if (m > max) { o.x *= max / m; o.y *= max / m; o.vx *= -.5; o.vy *= -.5; }
+      o.p.setAttribute('cx', o.cx + o.x); o.p.setAttribute('cy', o.cy + o.y);
+    });
+    requestAnimationFrame(jiggle);
   }
 
   var lastSpark = 0;
@@ -129,7 +200,8 @@
     if (now - lastSpark < 60) return;
     lastSpark = now;
     var s = el('span', 'h-spark');
-    s.textContent = ['✦', '★', '✧', '♥'][Math.floor(Math.random() * 4)];
+    s.textContent = ['✦', '★', '♥', '✿'][Math.floor(Math.random() * 4)];
+    s.style.color = STICKER_COLORS[Math.floor(Math.random() * STICKER_COLORS.length)];
     s.style.left = x + 'px'; s.style.top = y + 'px';
     s.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
     s.style.setProperty('--dy', (Math.random() * 50 + 10) + 'px');
@@ -139,44 +211,44 @@
 
   function startShow() {
     stopShow();
-    var sub = document.querySelector('.h-sub'), n = 0;
-    subTimer = setInterval(function () {
-      n = (n + 1) % SUBS.length;
-      sub.style.opacity = 0;
-      setTimeout(function () { sub.textContent = SUBS[n]; sub.style.opacity = 1; }, 400);
-    }, 4200);
-    if (still) return;
-    // Every so often: a crash zoom, for no reason.
-    zoomTimer = setInterval(function () {
-      var doc = document.querySelector('.doc');
-      if (!doc) return;
-      doc.classList.remove('crash'); void doc.offsetWidth; doc.classList.add('crash');
-      sub.textContent = '[dramatic zoom]';
-    }, 13000);
+    var say = document.querySelector('.h-say'), n = 0;
+    sayTimer = setInterval(function () {
+      n = (n + 1) % SAYS.length;
+      say.classList.add('out');
+      setTimeout(function () { say.textContent = SAYS[n]; say.classList.remove('out'); }, 300);
+    }, 3600);
+    if (!still) requestAnimationFrame(jiggle);
   }
-  function stopShow() { clearInterval(subTimer); clearInterval(zoomTimer); }
+  function stopShow() { clearInterval(sayTimer); }
 
   function apply(on) {
     // After gravity, the words are lying on the floor; a reload stands them back up.
-    if (!on && document.querySelector('.doc.falling')) { save('professional'); location.reload(); return; }
+    if (document.querySelector('.w')) {
+      save(on ? 'creative' : 'professional');
+      try { sessionStorage.setItem('kaiya-wipe', on ? 'in' : 'out'); } catch (e) {}
+      location.reload();
+      return;
+    }
     if (on) { loadFonts(); build(); startShow(); } else { stopShow(); }
     html.classList.toggle('creative', on);
     save(on ? 'creative' : 'professional');
   }
 
-  // An iris wipe: close in on where you clicked, flash a title card, open on the other side.
+  // A circle wipe: close in on where you clicked, flash a title, open on the other side.
   var busy = false;
   function flip(on, e) {
     if (busy) return;
     if (still) { apply(on); return; }
     busy = true;
     if (on) loadFonts();
-    var iris = el('div', 'h-iris', '<b>' + (on ? 'MEANWHILE…' : 'BACK TO WORK.') + '</b>');
+    var iris = el('div', 'h-iris', '<b>' + (on ? '★ loading fun ★' : 'ok. back to work.') + '</b>');
+    iris.style.setProperty('--fill', on ? '#1f3cff' : '#ffffff');
+    if (!on) iris.querySelector('b').style.color = '#000';
     var x = e && e.clientX ? e.clientX : innerWidth / 2, y = e && e.clientY ? e.clientY : innerHeight / 2;
     iris.style.setProperty('--x', x + 'px'); iris.style.setProperty('--y', y + 'px');
     document.body.appendChild(iris);
     var max = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 10;
-    animate(max, 0, 650, iris, function () {
+    animate(max, 0, 600, iris, function () {
       iris.classList.add('show');
       setTimeout(function () {
         apply(on);
@@ -184,7 +256,7 @@
         iris.style.setProperty('--x', '50%'); iris.style.setProperty('--y', '50%');
         var m = Math.hypot(innerWidth, innerHeight) / 2 + 10;
         setTimeout(function () {
-          animate(0, m, 750, iris, function () { iris.remove(); busy = false; });
+          animate(0, m, 700, iris, function () { iris.remove(); busy = false; });
         }, 200);
       }, 700);
     });
@@ -200,7 +272,7 @@
 
   // Way in #1: the cat in the footer.
   document.querySelectorAll('.egg').forEach(function (b) {
-    b.addEventListener('click', function (e) { flip(!html.classList.contains('creative'), e); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); flip(!html.classList.contains('creative'), e); });
   });
   // Way in #2: type "house".
   var typed = '';
@@ -212,4 +284,18 @@
 
   // Coming back to a page while already on the creative side.
   if (html.classList.contains('creative')) apply(true);
+
+  // If the switch needed a reload (the words had already fallen), finish the wipe here.
+  var wipe = null;
+  try { wipe = sessionStorage.getItem('kaiya-wipe'); sessionStorage.removeItem('kaiya-wipe'); } catch (e) {}
+  if (wipe && !still) {
+    var iris = el('div', 'h-iris');
+    iris.style.setProperty('--fill', wipe === 'in' ? '#1f3cff' : '#ffffff');
+    iris.style.setProperty('--r', '0px');
+    document.body.appendChild(iris);
+    busy = true;
+    setTimeout(function () {
+      animate(0, Math.hypot(innerWidth, innerHeight) / 2 + 10, 700, iris, function () { iris.remove(); busy = false; });
+    }, 150);
+  }
 })();

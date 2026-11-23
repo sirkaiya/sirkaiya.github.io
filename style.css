@@ -5,8 +5,9 @@
   --bg: #ffffff;
   --ink: #000000;
   --quiet: #6b6b6b;
-  --link: #0000ee;
-  --visited: #551a8b;
+  --link: #1f3cff;
+  --visited: #8a2be2;
+  --marker: #c6ff3d;
   --comic: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive;
   color-scheme: light;
 }
@@ -18,10 +19,18 @@ body {
   overflow-x: hidden;
 }
 .doc { max-width: 40em; padding-inline: 16px; padding-block: 32px 24px; }
-a { color: var(--link); }
+a { color: var(--link); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 a:visited { color: var(--visited); }
+a:hover { background: var(--marker); color: var(--ink); text-decoration: none; }
+::selection { background: var(--marker); color: var(--ink); }
 h1, h2 { font-size: 1em; font-weight: bold; margin: 1.75em 0 .5em; }
 h1 { font-size: 1.25em; margin-top: 0; }
+/* The one loud thing: the name gets a swipe of highlighter, and keeps it while it falls. */
+h1, h1 .w {
+  display: inline-block;
+  background: linear-gradient(100deg, transparent 0 2%, var(--marker) 3% 96%, transparent 98%) 0 62% / 100% 58% no-repeat;
+  padding: 0 .15em;
+}
 p, ul { margin: 0 0 1em; }
 ul { padding-left: 1.5em; }
 li { margin-bottom: .25em; }

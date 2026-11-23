@@ -1,9 +1,10 @@
-// Gravity: a moment after the page loads, every word lets go and falls slowly
-// to the bottom of the page, piling up on the others. Links keep working.
+// Gravity: every word lets go and falls slowly to the bottom of the page,
+// piling up on the others. Links keep working.
+// It no longer runs by itself: creative mode calls window.letGo() from its
+// "do not press" button.
 // Physics by Matter.js (matter.min.js, MIT licence).
 (function () {
   if (!window.Matter) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var M = Matter;
   var doc = document.querySelector('.doc');
@@ -98,9 +99,10 @@
     draw();
   }
 
-  window.addEventListener('load', function () {
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
-      setTimeout(start, 1200);
-    });
-  });
+  var started = false;
+  window.letGo = function () {
+    if (started) return;
+    started = true;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+  };
 })();

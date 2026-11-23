@@ -1,8 +1,10 @@
-/* A bare text document, set in Comic Sans. Almost no styling on purpose.
-   Comic Sans MS isn't installed on Android or Linux, so Comic Neue (a free look-alike) loads as a fallback. */
+/* The professional side: a bare text document, set in Comic Sans. Almost no styling on purpose.
+   Comic Sans MS isn't installed on Android or Linux, so Comic Neue (a free look-alike) loads as a fallback.
+   The creative side lives in creative.css and only applies when <html> has class "creative". */
 :root {
   --bg: #ffffff;
   --ink: #000000;
+  --quiet: #6b6b6b;
   --link: #0000ee;
   --visited: #551a8b;
   --comic: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive;
@@ -12,13 +14,24 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.5 var(--comic);
+  font: 16px/1.55 var(--comic);
+  overflow-x: hidden;
 }
-.doc { max-width: 40em; padding-inline: 16px; padding-block: 24px 48px; }
+.doc { max-width: 40em; padding-inline: 16px; padding-block: 32px 24px; }
 a { color: var(--link); }
 a:visited { color: var(--visited); }
-h1, h2 { font-size: 1em; font-weight: bold; margin: 1.5em 0 .5em; }
-h1 { margin-top: 0; }
+h1, h2 { font-size: 1em; font-weight: bold; margin: 1.75em 0 .5em; }
+h1 { font-size: 1.25em; margin-top: 0; }
 p, ul { margin: 0 0 1em; }
 ul { padding-left: 1.5em; }
+li { margin-bottom: .25em; }
+.meta { color: var(--quiet); }
 hr { border: 0; border-top: 1px solid var(--ink); margin: 2em 0; }
+
+/* Footer, with the Easter egg: a tiny grey cat that does nothing obvious. */
+.foot { max-width: 40em; padding: 0 16px 40px; color: var(--quiet); font: 13px/1.5 var(--comic); }
+.egg {
+  font: inherit; color: #c8c8c8; background: none; border: 0; padding: 0 2px;
+  cursor: default; letter-spacing: -1px;
+}
+.egg:hover, .egg:focus-visible { color: var(--quiet); }

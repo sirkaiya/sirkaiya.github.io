@@ -1,7 +1,6 @@
-// Gravity: every word lets go and falls slowly to the bottom of the page,
-// piling up on the others. Links keep working.
-// It no longer runs by itself: creative mode calls window.letGo() from its
-// "do not press" button.
+// Gravity: a moment after the page loads, every word lets go and falls slowly
+// to the bottom of the page, piling up on the others. Links keep working.
+// Creative mode can also call window.letGo() from its "do NOT press" button.
 // Physics by Matter.js (matter.min.js, MIT licence).
 (function () {
   if (!window.Matter) return;
@@ -40,6 +39,7 @@
   }
 
   function start() {
+    doc.style.minHeight = doc.offsetHeight + 'px'; // keep the footer where it was
     var words = splitWords(doc);
     var pageH = Math.max(document.documentElement.scrollHeight, window.innerHeight);
     var pageW = document.documentElement.clientWidth;
@@ -105,4 +105,13 @@
     started = true;
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
   };
+
+  // On the professional side the words fall by themselves, a moment after load.
+  window.addEventListener('load', function () {
+    if (document.documentElement.classList.contains('creative')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setTimeout(function () {
+      if (!document.documentElement.classList.contains('creative')) window.letGo();
+    }, 1200);
+  });
 })();

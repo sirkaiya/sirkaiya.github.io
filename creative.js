@@ -1,6 +1,6 @@
 // The Easter egg. The site has two sides:
 //   professional (default): the Comic Sans document whose words fall down.
-//   creative: a homepage made from paper scraps and a 1999 clip-art CD. Everything on the set is
+//   creative: a sheet of graph paper floating in a pixelated clip-art world. Everything on the set is
 //   drawn small and blown up into chunky pixels, dithered down to the old 216-colour web palette.
 // Ways in: click the tiny grey =^.^= in the footer, or type "house" anywhere on the page.
 // The chosen side is remembered (localStorage) so it follows you onto the blog pages.
@@ -12,20 +12,7 @@
 
   function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
 
-  var TICKER = '*~ WELCOME 2 MY HOMEPAGE ~* best viewed in 800x600 * ' +
-    'click the sky for free stickers * the professional side is taking a nap * ' +
-    'this site is under construction forever * please sign my guestbook (there is no guestbook) * ';
-  var SAYS = [
-    'hi-hi!', 'welcome!!', 'u look nice today', 'this is a portfolio',
-    'she made all of this', 'click the sky :)', 'do not press the pink button',
-    'the banana is watching', 'drink water', 'i am a flower'
-  ];
-  var ASIDES = [' (a masterpiece, reportedly)', ' (the sequel nobody asked for)', " (director’s cut)",
-    ' (now with 3D)', ' (fan favourite)'];
   var STICKER_COLORS = ['#ffcc00', '#ff3399', '#33cc33', '#33ccff', '#9933ff', '#ff9900'];
-  var PAPERS = ['#ffd84d', '#ff9ecb', '#9fe0ff', '#b6f27a', '#ffb067', '#d7b6ff', '#fffaf0'];
-  var INKS = ['#16134a', '#16134a', '#c40060', '#0033cc', '#16134a'];
-  var LETTER_FONTS = ['"Bagel Fat One", sans-serif', '"Gloria Hallelujah", cursive', '"VT323", monospace', 'Georgia, serif', '"Courier New", monospace'];
 
   // ---------- pixel machinery ----------
   // Ordered (Bayer) dither down to the 216 "web-safe" colours, with hard-edged transparency.
@@ -101,14 +88,14 @@
   }
 
   var PX = 4; // one chunky pixel = 4 screen pixels
-  var built = false, sayTimer, floaters = [], stickerArt = {};
+  var built = false, floaters = [], stickerArt = {};
   var mouse = { x: innerWidth / 2, y: innerHeight / 2 };
 
   function loadFonts() {
     if (document.getElementById('h-fonts')) return;
     var l = document.createElement('link');
     l.id = 'h-fonts'; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gloria+Hallelujah&family=VT323&display=swap';
+    l.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Space+Mono:wght@400;700&display=swap';
     document.head.appendChild(l);
   }
   function el(tag, cls, inner) {
@@ -180,20 +167,16 @@
     set.appendChild(makeFloater('fish1', 'h-fish f1'));
     set.appendChild(makeFloater('fish2', 'h-fish f2'));
     set.appendChild(makeFloater('flower', 'h-flower'));
-    var say = el('div', 'h-say'); say.textContent = SAYS[0]; set.appendChild(say);
     set.appendChild(el('div', 'h-layer h-paper'));
-    var tick = el('div', 'h-ticker');
-    tick.appendChild(el('span', '', TICKER + TICKER)); set.appendChild(tick);
     document.body.insertBefore(set, document.body.firstChild);
 
     var btns = el('div', 'h-btns');
-    var back = el('button', 'h-btn'); back.type = 'button'; back.textContent = '< back to being professional';
+    var back = el('button', 'h-btn'); back.type = 'button'; back.textContent = '← professional';
     back.addEventListener('click', function (e) { flip(false, e); });
-    var press = el('button', 'h-btn danger'); press.type = 'button'; press.textContent = 'do NOT press';
+    var press = el('button', 'h-btn danger'); press.type = 'button'; press.textContent = 'do not press';
     press.addEventListener('click', function () {
-      press.textContent = 'oh no';
+      press.disabled = true;
       stopShow();
-      say.classList.remove('out'); say.textContent = 'uh oh';
       var d = document.querySelector('.doc'); if (d) d.classList.add('falling');
       if (window.letGo) window.letGo();
     });
@@ -210,51 +193,8 @@
     });
 
     var doc = document.querySelector('.doc');
-    var h1 = doc && doc.querySelector('h1');
-    if (h1 && !doc.querySelector('.credit')) {
-      var home = h1.textContent.trim() === 'Kaiya Patel';
-      var pre = el('span', 'credit'); pre.textContent = home ? '~*~ welcome to the official homepage of ~*~' : '~*~ a blog post ~*~';
-      var post = el('span', 'credit after', 'est. 2026 &middot; you are visitor no.<span class="counter">000417</span>');
-      h1.parentNode.insertBefore(pre, h1);
-      h1.parentNode.insertBefore(post, h1.nextSibling);
-      // The name, cut out of magazines: one paper chip per letter.
-      var text = h1.textContent;
-      h1.setAttribute('aria-label', text);
-      h1.textContent = '';
-      text.split(' ').forEach(function (word, wi) {
-        var ww = el('span', 'cutword');
-        word.split('').forEach(function (ch) {
-          var s = el('span', 'cut'); s.textContent = ch;
-          s.style.setProperty('--paper', pick(PAPERS));
-          s.style.setProperty('--ink', pick(INKS));
-          s.style.setProperty('--font', pick(LETTER_FONTS));
-          s.style.setProperty('--tilt', (Math.random() * 14 - 7).toFixed(1) + 'deg');
-          s.style.setProperty('--size', (0.85 + Math.random() * .35).toFixed(2));
-          s.setAttribute('aria-hidden', 'true');
-          ww.appendChild(s);
-        });
-        if (wi) h1.appendChild(document.createTextNode(' '));
-        h1.appendChild(ww);
-      });
-    }
-    if (doc) {
-      var i = 0;
-      doc.querySelectorAll('h2').forEach(function (h2) {
-        if (!/work/i.test(h2.textContent)) return;
-        var ul = h2.nextElementSibling;
-        if (!ul || ul.tagName !== 'UL') return;
-        ul.querySelectorAll('li').forEach(function (li) {
-          li.appendChild(el('span', 'aside', ASIDES[i++ % ASIDES.length]));
-        });
-      });
-      doc.querySelectorAll('li').forEach(function (li, k) {
-        li.style.setProperty('--paper', PAPERS[k % (PAPERS.length - 1)]);
-      });
-    }
-
     window.addEventListener('pointermove', function (e) {
       mouse.x = e.clientX; mouse.y = e.clientY;
-      if (html.classList.contains('creative') && !still) sparkle(e.clientX, e.clientY);
     });
     window.addEventListener('resize', function () { if (html.classList.contains('creative')) drawSky(); });
     // Click the sky (not the content, not a button) to slap down a glitter smiley sticker.
@@ -292,36 +232,15 @@
     });
   }
 
-  var lastSpark = 0;
-  function sparkle(x, y) {
-    var now = Date.now();
-    if (now - lastSpark < 70) return;
-    lastSpark = now;
-    var s = el('span', 'h-spark');
-    s.textContent = pick(['*', '+', '♥', '✿']);
-    s.style.color = pick(STICKER_COLORS);
-    s.style.left = x + 'px'; s.style.top = y + 'px';
-    s.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
-    s.style.setProperty('--dy', (Math.random() * 50 + 10) + 'px');
-    document.body.appendChild(s);
-    setTimeout(function () { s.remove(); }, 900);
-  }
-
   var jiggleTimer;
   function startShow() {
     stopShow();
     drawSky();
-    var say = document.querySelector('.h-say'), n = 0;
-    sayTimer = setInterval(function () {
-      n = (n + 1) % SAYS.length;
-      say.classList.add('out');
-      setTimeout(function () { say.textContent = SAYS[n]; say.classList.remove('out'); }, 300);
-    }, 3600);
     if (still) return;
     skyTimer = setInterval(function () { skyT += 1; drawSky(); }, 160);
     jiggleTimer = setInterval(jiggle, 90);
   }
-  function stopShow() { clearInterval(sayTimer); clearInterval(skyTimer); clearInterval(jiggleTimer); }
+  function stopShow() { clearInterval(skyTimer); clearInterval(jiggleTimer); }
 
   function apply(on) {
     // After gravity, the words are lying on the floor; a reload stands them back up.
@@ -365,14 +284,10 @@
     if (on) loadFonts();
     var color = on ? '#1f3cff' : '#ffffff';
     dissolve(true, color, 550, function () {
-      var msg = el('div', 'h-loading', on ? 'loading fun...' : 'ok. back to work.');
-      if (!on) msg.classList.add('dark');
-      document.body.appendChild(msg);
       setTimeout(function () {
         apply(on);
-        msg.remove();
         dissolve(false, color, 650, function () { busy = false; });
-      }, 650);
+      }, 250);
     });
   }
 

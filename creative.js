@@ -1,103 +1,18 @@
 // The Easter egg. The site has two sides:
 //   professional (default): the Comic Sans document whose words fall down.
-//   creative: a sheet of graph paper floating in a pixelated clip-art world. Everything on the set is
-//   drawn small and blown up into chunky pixels, dithered down to the old 216-colour web palette.
+//   creative: a handmade shrine to ordinary things. Electric-blue painted ground, silver rays,
+//   a lace doily halo holding an early-3D render of a teacup, cut-out paper flowers, and the
+//   work shown as hot-pink print cards. Every image gets pushed to oversaturated, posterized colour.
 // Ways in: click the tiny grey =^.^= in the footer, or type "house" anywhere on the page.
 // The chosen side is remembered (localStorage) so it follows you onto the blog pages.
-// All drawings below are original SVG / canvas.
+// All drawings below are original SVG, and the 3D is a tiny hand-written renderer (no libraries).
 (function () {
   var html = document.documentElement;
   var KEY = 'kaiya-mode';
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NS = 'http://www.w3.org/2000/svg';
 
   function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
-
-  var STICKER_COLORS = ['#ffcc00', '#ff3399', '#33cc33', '#33ccff', '#9933ff', '#ff9900'];
-
-  // ---------- pixel machinery ----------
-  // Ordered (Bayer) dither down to the 216 "web-safe" colours, with hard-edged transparency.
-  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  function crunch(ctx, w, h, glitter) {
-    var img = ctx.getImageData(0, 0, w, h), d = img.data;
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-      var i = (y * w + x) * 4;
-      if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
-      d[i + 3] = 255;
-      var t = (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16 - .5;
-      for (var c = 0; c < 3; c++) {
-        var q = Math.round(d[i + c] / 51 + t * .95);
-        d[i + c] = Math.max(0, Math.min(5, q)) * 51;
-      }
-      if (glitter && Math.random() < glitter) { d[i] = d[i + 1] = d[i + 2] = 255; }
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-  // Draw an SVG small onto a canvas, then crunch it.
-  function pixelate(canvas, svg, glitter, done) {
-    var img = new Image();
-    img.onload = function () {
-      var ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      crunch(ctx, canvas.width, canvas.height, glitter);
-      if (done) done();
-    };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  }
-
-  // ---------- drawings (SVG strings; googly pupils take an offset) ----------
-  function eye(e) {
-    return '<circle cx="' + e.cx + '" cy="' + e.cy + '" r="' + e.r + '" fill="#fff" stroke="#16134a" stroke-width="3"/>' +
-      '<circle cx="' + (e.cx + e.x) + '" cy="' + (e.cy + e.y) + '" r="' + (e.r * .52) + '" fill="#16134a"/>';
-  }
-  function svg(vb, body) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '">' + body + '</svg>'; }
-  var DRAW = {
-    lemon: { vb: '0 0 120 90', w: 120, eyes: [{ cx: 50, cy: 44, r: 10 }, { cx: 74, cy: 44, r: 10 }], draw: function (E) {
-      return '<defs><radialGradient id="a" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fffbd0"/><stop offset=".4" stop-color="#ffe600"/><stop offset="1" stop-color="#b08000"/></radialGradient></defs>' +
-        '<path d="M6 46 Q10 40 16 38 Q34 8 66 10 Q100 12 108 40 Q114 42 116 46 Q112 50 106 52 Q96 82 60 82 Q24 82 16 54 Q10 52 6 46Z" fill="url(#a)" stroke="#6b4e00" stroke-width="3"/>' +
-        '<ellipse cx="40" cy="24" rx="14" ry="5" fill="#fff" transform="rotate(-18 40 24)"/>' + eye(E[0]) + eye(E[1]) +
-        '<path d="M52 62 Q62 70 72 62" stroke="#16134a" stroke-width="4" fill="none"/>'; } },
-    banana: { vb: '0 0 160 110', w: 150, eyes: [{ cx: 78, cy: 80, r: 12 }, { cx: 104, cy: 80, r: 12 }], draw: function (E) {
-      return '<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset=".45" stop-color="#ffd600"/><stop offset="1" stop-color="#c78a00"/></linearGradient></defs>' +
-        '<path d="M10 22 Q4 16 12 12 L18 16 Q40 78 96 80 Q132 80 150 58 Q156 60 152 68 Q128 104 84 102 Q26 98 10 22Z" fill="url(#b)" stroke="#5a3a00" stroke-width="3"/>' +
-        '<path d="M10 22 Q4 16 12 12 L18 16Z" fill="#5a3a00"/>' +
-        '<path d="M30 40 Q50 80 92 86" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>' + eye(E[0]) + eye(E[1]); } },
-    flower: { vb: '0 0 120 170', w: 130, eyes: [{ cx: 51, cy: 52, r: 8 }, { cx: 69, cy: 52, r: 8 }], draw: function (E) {
-      var p = '';
-      for (var i = 0; i < 12; i++) p += '<ellipse cx="60" cy="30" rx="10" ry="22" fill="#fff" stroke="#9a86e8" stroke-width="3" transform="rotate(' + (i * 30) + ' 60 56)"/>';
-      return '<defs><radialGradient id="c" cx="40%" cy="35%"><stop offset="0" stop-color="#fff59a"/><stop offset=".6" stop-color="#ffb300"/><stop offset="1" stop-color="#d06a00"/></radialGradient></defs>' +
-        '<path d="M60 90 Q54 130 62 170" stroke="#2fa83a" stroke-width="9" fill="none"/>' +
-        '<path d="M58 130 Q30 112 22 126 Q38 140 58 134Z" fill="#3ddc4a" stroke="#1d7a27" stroke-width="3"/>' +
-        p + '<circle cx="60" cy="56" r="24" fill="url(#c)" stroke="#8a4a00" stroke-width="3"/>' + eye(E[0]) + eye(E[1]) +
-        '<path d="M50 66 Q60 76 70 66" stroke="#16134a" stroke-width="4" fill="none"/>' +
-        '<circle cx="43" cy="65" r="5" fill="#ff6fae"/><circle cx="77" cy="65" r="5" fill="#ff6fae"/>'; } },
-    fish1: { vb: '0 0 100 60', w: 90, eyes: [{ cx: 20, cy: 25, r: 9 }], draw: function (E) { return fishBody('#ff9900', '#33ccff', E); } },
-    fish2: { vb: '0 0 100 60', w: 66, eyes: [{ cx: 20, cy: 25, r: 9 }], draw: function (E) { return fishBody('#ff3399', '#ffe600', E); } }
-  };
-  function fishBody(body, fin, E) {
-    return '<path d="M78 30 L98 12 L94 30 L98 48Z" fill="' + fin + '" stroke="#16134a" stroke-width="3"/>' +
-      '<ellipse cx="46" cy="30" rx="38" ry="22" fill="' + body + '" stroke="#16134a" stroke-width="3"/>' +
-      '<path d="M42 9 Q52 -2 64 12" fill="' + fin + '" stroke="#16134a" stroke-width="3"/>' +
-      '<path d="M36 12 Q30 30 36 48 M52 9 Q46 30 52 51" stroke="#fff" stroke-width="6" fill="none"/>' +
-      eye(E[0]) + '<path d="M8 38 Q13 42 18 38" stroke="#16134a" stroke-width="3" fill="none"/>';
-  }
-  function smileySvg(color) {
-    return svg('0 0 64 64', '<circle cx="32" cy="32" r="30" fill="#fff"/><circle cx="32" cy="32" r="26" fill="' + color + '" stroke="#16134a" stroke-width="2"/>' +
-      '<ellipse cx="23" cy="25" rx="4" ry="7" fill="#16134a"/><ellipse cx="41" cy="25" rx="4" ry="7" fill="#16134a"/>' +
-      '<path d="M17 37 Q32 53 47 37" stroke="#16134a" stroke-width="5" fill="none" stroke-linecap="round"/>');
-  }
-
-  var PX = 4; // one chunky pixel = 4 screen pixels
-  var built = false, floaters = [], stickerArt = {};
-  var mouse = { x: innerWidth / 2, y: innerHeight / 2 };
-
-  function loadFonts() {
-    if (document.getElementById('h-fonts')) return;
-    var l = document.createElement('link');
-    l.id = 'h-fonts'; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Space+Mono:wght@400;700&display=swap';
-    document.head.appendChild(l);
-  }
   function el(tag, cls, inner) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -106,141 +21,303 @@
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-  // ---------- the pixel sky: drawn tiny, redrawn a few times a second so the clouds chug along ----------
-  var sky, skyCtx, skyT = 0, skyTimer;
-  function drawSky() {
-    var w = Math.max(80, Math.round(innerWidth / 5)), h = Math.max(60, Math.round(innerHeight / 5));
-    if (sky.width !== w || sky.height !== h) { sky.width = w; sky.height = h; }
-    var c = skyCtx, g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#000a80'); g.addColorStop(.45, '#1f3cff'); g.addColorStop(1, '#8fb0ff');
-    c.fillStyle = g; c.fillRect(0, 0, w, h);
-    // Rainbow.
-    var R = Math.min(w * .62, h * 1.1), cx = w / 2, cy = h * 1.02, bw = R * .045;
-    ['#ff2e63', '#ff9900', '#ffe600', '#3ddc4a', '#19d3ff', '#2f5bff', '#a020f0'].forEach(function (col, i) {
-      c.beginPath(); c.arc(cx, cy, R - i * bw, Math.PI, 2 * Math.PI); c.lineWidth = bw + .6; c.strokeStyle = col; c.stroke();
-    });
-    // Clouds.
-    c.fillStyle = '#fff';
-    [[.0, .14, 1], [.45, .3, .7], [.7, .1, .85], [.25, .5, .6]].forEach(function (k, i) {
-      var x = ((k[0] * (w + 60) + skyT * (.12 + i * .05)) % (w + 60)) - 40, y = k[1] * h, s = k[2] * Math.max(10, w * .06);
-      c.beginPath();
-      c.ellipse(x, y, s * 1.1, s * .6, 0, 0, 7); c.ellipse(x + s, y - s * .4, s * 1.2, s * .8, 0, 0, 7); c.ellipse(x + s * 2, y, s, s * .6, 0, 0, 7);
-      c.fill();
-    });
-    // Hills.
-    function hill(y0, y1, top, bot) {
-      var hg = c.createLinearGradient(0, h * y0, 0, h); hg.addColorStop(0, top); hg.addColorStop(1, bot);
-      c.fillStyle = hg; c.beginPath(); c.moveTo(0, h * y0);
-      c.quadraticCurveTo(w * .3, h * (y0 - .2), w * .58, h * y1);
-      c.quadraticCurveTo(w * .8, h * (y1 + .06), w, h * (y1 - .05));
-      c.lineTo(w, h); c.lineTo(0, h); c.fill();
+  // ---------------------------------------------------------------------------
+  // A very small 3D renderer: lathed and toroidal meshes, flat shading with a hard
+  // specular highlight, painter's sort. Faceted on purpose, like a 1998 render.
+  // ---------------------------------------------------------------------------
+  function lathe(profile, segs, color, dy) {
+    var v = [], f = [], n = profile.length;
+    for (var i = 0; i < n; i++) for (var j = 0; j < segs; j++) {
+      var a = j / segs * Math.PI * 2;
+      v.push([profile[i][0] * Math.cos(a), profile[i][1] + (dy || 0), profile[i][0] * Math.sin(a)]);
     }
-    hill(.78, .74, '#8cf25c', '#1f7a2a');
-    hill(.9, .86, '#5ccf3c', '#0f5a1c');
-    crunch(c, w, h, 0);
+    for (i = 0; i < n - 1; i++) for (j = 0; j < segs; j++) {
+      var a0 = i * segs + j, a1 = i * segs + (j + 1) % segs, b0 = a0 + segs, b1 = a1 + segs;
+      f.push([a0, a1, b1]); f.push([a0, b1, b0]);
+    }
+    return { v: v, f: f, c: color };
+  }
+  function torus(cx, cy, R, r, s1, s2, color, from, to) {
+    var v = [], f = [];
+    from = from || 0; to = to || Math.PI * 2;
+    for (var i = 0; i <= s1; i++) {
+      var u = from + (to - from) * i / s1;
+      for (var j = 0; j < s2; j++) {
+        var w = j / s2 * Math.PI * 2;
+        v.push([cx + (R + r * Math.cos(w)) * Math.cos(u), cy + (R + r * Math.cos(w)) * Math.sin(u), r * Math.sin(w)]);
+      }
+    }
+    for (i = 0; i < s1; i++) for (j = 0; j < s2; j++) {
+      var a0 = i * s2 + j, a1 = i * s2 + (j + 1) % s2, b0 = a0 + s2, b1 = a1 + s2;
+      f.push([a0, a1, b1]); f.push([a0, b1, b0]);
+    }
+    return { v: v, f: f, c: color };
+  }
+  function hex(c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
+
+  var OBJECTS = {
+    teacup: function () {
+      return [
+        lathe([[0, -.36], [.6, -.34], [.84, .5], [.9, .56], [.95, .52], [.74, -.42], [.52, -.5], [0, -.5]], 22, '#bcd2ff'),
+        torus(.92, .06, .26, .07, 10, 8, '#bcd2ff', -Math.PI / 2 - .3, Math.PI / 2 + .3),
+        lathe([[0, -.52], [1.25, -.5], [1.45, -.38], [1.5, -.42], [1.32, -.58], [0, -.64]], 26, '#ffd23f')
+      ];
+    },
+    egg: function () {
+      var p = [];
+      for (var i = 0; i <= 14; i++) { var t = i / 14 * Math.PI; p.push([.56 * Math.sin(t) * (1 + .1 * Math.cos(t)), .78 * Math.cos(t) + .32]); }
+      return [lathe(p, 20, '#fff4dc'),
+        lathe([[.5, -.1], [.56, -.06], [.42, -.42], [.2, -.52], [.38, -.82], [.42, -.86], [0, -.86]], 20, '#ff2b4e')];
+    },
+    bulb: function () {
+      var p = [];
+      for (var i = 0; i <= 10; i++) { var t = i / 10 * Math.PI * .78; p.push([.72 * Math.sin(t), .3 + .72 * Math.cos(t)]); }
+      p.push([.34, -.42]);
+      var base = [[.34, -.42]];
+      for (var k = 0; k < 6; k++) base.push([k % 2 ? .3 : .35, -.48 - k * .07]);
+      base.push([.14, -.94], [0, -.98]);
+      return [lathe(p, 20, '#fff59a'), lathe(base, 20, '#b9bcc8')];
+    },
+    mug: function () {
+      return [
+        lathe([[0, -.5], [.6, -.48], [.62, .62], [.7, .66], [.74, .6], [.74, -.56], [.6, -.64], [0, -.64]], 22, '#5ef0a0'),
+        torus(.78, .02, .34, .09, 10, 8, '#5ef0a0', -Math.PI / 2 + .1, Math.PI / 2 - .1)
+      ];
+    }
+  };
+
+  function render3d(ctx, w, h, meshes, ay, ax, bg, scale) {
+    if (bg) { ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); } else ctx.clearRect(0, 0, w, h);
+    var L = [-.45, .7, -.55], ln = Math.hypot(L[0], L[1], L[2]); L = [L[0] / ln, L[1] / ln, L[2] / ln];
+    var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+    var tris = [];
+    meshes.forEach(function (m) {
+      var base = hex(m.c);
+      var P = m.v.map(function (p) {
+        var x = p[0] * cy + p[2] * sy, z = -p[0] * sy + p[2] * cy, y = p[1];
+        var y2 = y * cx - z * sx, z2 = y * sx + z * cx;
+        return [x, y2, z2];
+      });
+      m.f.forEach(function (fc) {
+        var a = P[fc[0]], b = P[fc[1]], c = P[fc[2]];
+        var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }  // two-sided: always face the camera
+        var d = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+        var rz = 2 * d * nz - L[2], spec = Math.pow(Math.max(0, -rz), 22) * 1.1;
+        var k = .28 + .9 * d;
+        var col = base.map(function (ch) { return Math.min(255, Math.round(ch * k + 255 * spec)); });
+        tris.push({ z: (a[2] + b[2] + c[2]) / 3, p: [a, b, c], col: 'rgb(' + col.join(',') + ')' });
+      });
+    });
+    tris.sort(function (p, q) { return q.z - p.z; });
+    var s = scale * Math.min(w, h), ox = w / 2, oy = h / 2;
+    function pr(p) { var f = 3.6 / (p[2] + 4.2); return [ox + p[0] * f * s, oy - p[1] * f * s]; }
+    ctx.lineJoin = 'round'; ctx.lineWidth = .8;
+    tris.forEach(function (t) {
+      var A = pr(t.p[0]), B = pr(t.p[1]), C = pr(t.p[2]);
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath();
+      ctx.fillStyle = t.col; ctx.strokeStyle = t.col; ctx.fill(); ctx.stroke();
+    });
   }
 
-  function makeFloater(name, cls) {
-    var d = DRAW[name], vb = d.vb.split(' ');
-    var wrap = el('div', 'h-float ' + cls);
-    var cv = document.createElement('canvas');
-    cv.width = Math.round(d.w / PX); cv.height = Math.round(cv.width * vb[3] / vb[2]);
-    wrap.appendChild(cv);
-    var f = { d: d, cv: cv, eyes: d.eyes.map(function (e) { return { cx: e.cx, cy: e.cy, r: e.r, x: 0, y: 0, vx: 0, vy: 0 }; }), busy: false };
-    f.render = function () {
-      if (f.busy) return; f.busy = true;
-      pixelate(cv, svg(d.vb, d.draw(f.eyes)), 0, function () { f.busy = false; });
-    };
-    f.render();
-    floaters.push(f);
-    return wrap;
+  // ---------------------------------------------------------------------------
+  // Paper cut-outs (SVG strings)
+  // ---------------------------------------------------------------------------
+  function svg(vb, body, cls) { return '<svg xmlns="' + NS + '" viewBox="' + vb + '"' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true">' + body + '</svg>'; }
+  function petals(n, cx, cy, rx, ry, dist, fill, stroke, extra) {
+    var s = '';
+    for (var i = 0; i < n; i++) s += '<ellipse cx="' + cx + '" cy="' + (cy - dist) + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5" transform="rotate(' + (i * 360 / n + (extra || 0)) + ' ' + cx + ' ' + cy + ')"/>';
+    return s;
+  }
+  // Lilac five-petal flower with darker veins.
+  var LILAC = svg('0 0 60 60', petals(5, 30, 30, 7, 15, 13, '#b89cff', '#4b2a9c') +
+    petals(5, 30, 30, 1, 9, 13, '#6a3fd0', 'none') + '<circle cx="30" cy="30" r="4" fill="#fff3a8" stroke="#4b2a9c"/>');
+  // Ruffled orange blossom on leaves, for card corners.
+  var BLOSSOM = svg('0 0 80 80',
+    '<path d="M40 44 Q14 56 6 40 Q22 30 40 44Z" fill="#2fa84a" stroke="#0f4f22" stroke-width="2"/>' +
+    '<path d="M40 44 Q66 60 76 42 Q58 32 40 44Z" fill="#3dc45a" stroke="#0f4f22" stroke-width="2"/>' +
+    petals(5, 40, 36, 12, 14, 11, '#ff8a1e', '#a33b00', 10) +
+    '<circle cx="40" cy="36" r="7" fill="#ffd23f" stroke="#a33b00" stroke-width="2"/>' +
+    '<circle cx="37" cy="34" r="1.6" fill="#a33b00"/><circle cx="43" cy="37" r="1.6" fill="#a33b00"/><circle cx="39" cy="39" r="1.6" fill="#a33b00"/>');
+  // A big greyscale paper lily with a pink throat and black specks.
+  function lily(seed) {
+    var s = '', specks = '';
+    for (var i = 0; i < 6; i++) {
+      var a = i * 60 + seed;
+      s += '<path d="M60 60 Q46 28 60 4 Q74 28 60 60Z" fill="url(#lg)" stroke="#8d8f99" stroke-width="1.5" transform="rotate(' + a + ' 60 60)"/>';
+      specks += '<circle cx="' + (60 + 34 * Math.sin((a + 8) * Math.PI / 180)).toFixed(1) + '" cy="' + (60 - 34 * Math.cos((a + 8) * Math.PI / 180)).toFixed(1) + '" r="1.8" fill="#222"/>';
+    }
+    var stamens = '';
+    for (i = 0; i < 6; i++) {
+      var b = i * 60 + seed + 30, x = 60 + 18 * Math.sin(b * Math.PI / 180), y = 60 - 18 * Math.cos(b * Math.PI / 180);
+      stamens += '<path d="M60 60 L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="#c02a8a" stroke-width="2"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6" fill="#5a1a5a"/>';
+    }
+    return svg('0 0 120 120', '<defs><radialGradient id="lg" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#e98bd0"/><stop offset=".35" stop-color="#d8d8de"/><stop offset="1" stop-color="#ffffff"/></radialGradient></defs>' + s + specks + stamens);
+  }
+  var HEART = svg('0 0 40 40', '<path d="M20 36 C6 26 2 18 6 11 C10 4 18 6 20 12 C22 6 30 4 34 11 C38 18 34 26 20 36Z" fill="#8c1c3c" stroke="#f3c1d0" stroke-width="2"/>' +
+    petals(4, 20, 20, 4, 6, 5, '#141024', '#141024', 45) + '<circle cx="18" cy="17" r="1" fill="#ff9bd3"/><circle cx="23" cy="22" r="1" fill="#ff9bd3"/>');
+
+  // The lace doily: a scalloped edge and rings of punched holes, cut with a mask.
+  function doily() {
+    var R = 200, holes = '', scal = '';
+    for (var i = 0; i < 40; i++) {
+      var a = i / 40 * Math.PI * 2;
+      scal += '<circle cx="' + (200 + R * .93 * Math.cos(a)).toFixed(1) + '" cy="' + (200 + R * .93 * Math.sin(a)).toFixed(1) + '" r="15" fill="#fff"/>';
+      holes += '<circle cx="' + (200 + 172 * Math.cos(a)).toFixed(1) + '" cy="' + (200 + 172 * Math.sin(a)).toFixed(1) + '" r="4.5" fill="#000"/>';
+    }
+    for (i = 0; i < 24; i++) {
+      var b = (i + .5) / 24 * 360;
+      holes += '<ellipse cx="200" cy="' + (200 - 150) + '" rx="5" ry="11" fill="#000" transform="rotate(' + b + ' 200 200)"/>';
+      holes += '<circle cx="200" cy="' + (200 - 132) + '" r="3" fill="#000" transform="rotate(' + (b + 7.5) + ' 200 200)"/>';
+    }
+    return svg('0 0 400 400',
+      '<defs><mask id="dm"><rect width="400" height="400" fill="#000"/><circle cx="200" cy="200" r="' + (R * .93) + '" fill="#fff"/>' + scal + holes +
+      '<circle cx="200" cy="200" r="118" fill="#000"/></mask>' +
+      '<radialGradient id="dg" cx="45%" cy="40%"><stop offset="0" stop-color="#ffffff"/><stop offset=".8" stop-color="#e4e4ec"/><stop offset="1" stop-color="#b8b9c6"/></radialGradient></defs>' +
+      '<rect width="400" height="400" fill="url(#dg)" mask="url(#dm)"/>' +
+      '<circle cx="200" cy="200" r="122" fill="none" stroke="#7ff6ff" stroke-width="6"/>' +
+      '<circle cx="200" cy="200" r="130" fill="none" stroke="#1230ff" stroke-width="5"/>', 'doily');
+  }
+
+  // The photo treatment, as an SVG filter: saturate hard, posterize, push contrast.
+  // "#halo" also traces bright edges, like an old "find edges" filter.
+  var FILTERS = svg('0 0 0 0',
+    '<filter id="offering" color-interpolation-filters="sRGB">' +
+      '<feColorMatrix type="saturate" values="2.4"/>' +
+      '<feComponentTransfer><feFuncR type="discrete" tableValues="0 .2 .45 .7 .9 1"/><feFuncG type="discrete" tableValues="0 .2 .45 .7 .9 1"/><feFuncB type="discrete" tableValues="0 .25 .5 .75 1 1"/></feComponentTransfer>' +
+      '<feComponentTransfer><feFuncR type="linear" slope="1.25" intercept="-.08"/><feFuncG type="linear" slope="1.25" intercept="-.08"/><feFuncB type="linear" slope="1.25" intercept="-.05"/></feComponentTransfer>' +
+    '</filter>' +
+    '<filter id="halo" color-interpolation-filters="sRGB">' +
+      '<feColorMatrix in="SourceGraphic" type="saturate" values="2.6" result="sat"/>' +
+      '<feComponentTransfer in="sat" result="post"><feFuncR type="discrete" tableValues="0 .3 .6 .85 1"/><feFuncG type="discrete" tableValues="0 .3 .6 .85 1"/><feFuncB type="discrete" tableValues=".1 .4 .7 1 1"/></feComponentTransfer>' +
+      '<feConvolveMatrix in="SourceGraphic" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" result="edge"/>' +
+      '<feColorMatrix in="edge" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3 3 3 0 0" result="lines"/>' +
+      '<feMerge><feMergeNode in="post"/><feMergeNode in="lines"/></feMerge>' +
+    '</filter>', 'h-defs');
+
+  // ---------------------------------------------------------------------------
+  var built = false, spinTimer;
+  var WORK_OBJECTS = [['egg', '#6a4fd8'], ['bulb', '#ff6a00'], ['mug', '#c02aff'], ['teacup', '#9dff3d']];
+
+  function loadFonts() {
+    if (document.getElementById('h-fonts')) return;
+    var l = document.createElement('link');
+    l.id = 'h-fonts'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap';
+    document.head.appendChild(l);
+  }
+
+  function snapshot(name, bg) {
+    var c = document.createElement('canvas'); c.width = 180; c.height = 240;
+    render3d(c.getContext('2d'), 180, 240, OBJECTS[name](), .6, -.38, bg, .5);
+    return c.toDataURL();
   }
 
   function build() {
     if (built) return;
     built = true;
+    document.body.insertAdjacentHTML('afterbegin', FILTERS);
+
+    // Fixed ground: painted electric blue.
     var set = el('div'); set.id = 'hausu'; set.setAttribute('aria-hidden', 'true');
-    sky = document.createElement('canvas'); sky.className = 'h-layer h-sky'; skyCtx = sky.getContext('2d');
-    set.appendChild(sky);
-    set.appendChild(makeFloater('lemon', 'h-lemon'));
-    set.appendChild(makeFloater('banana', 'h-banana'));
-    set.appendChild(makeFloater('fish1', 'h-fish f1'));
-    set.appendChild(makeFloater('fish2', 'h-fish f2'));
-    set.appendChild(makeFloater('flower', 'h-flower'));
-    set.appendChild(el('div', 'h-layer h-paper'));
+    set.appendChild(el('div', 'h-ground'));
     document.body.insertBefore(set, document.body.firstChild);
 
+    var doc = document.querySelector('.doc');
+    if (!doc) return;
+
+    // The shrine above the content: rays, a ring of lilac flowers, the doily, and the turning teacup.
+    var shrine = el('div', 'h-shrine'); shrine.setAttribute('aria-hidden', 'true');
+    shrine.appendChild(el('div', 'h-rays'));
+    var ring = el('div', 'h-ring');
+    for (var i = 0; i < 14; i++) {
+      var f = el('div', 'h-lilac', LILAC);
+      f.style.setProperty('--a', (i / 14 * 360) + 'deg');
+      f.style.setProperty('--s', (.75 + (i % 3) * .2).toFixed(2));
+      ring.appendChild(f);
+    }
+    shrine.appendChild(ring);
+    var halo = el('div', 'h-halo', doily());
+    var stars = el('div', 'h-stars');
+    var cup = document.createElement('canvas'); cup.width = cup.height = 220; cup.className = 'h-relic';
+    stars.appendChild(cup); halo.insertBefore(stars, halo.firstChild);
+    shrine.appendChild(halo);
+    var hearts = el('div', 'h-hearts');
+    for (i = 0; i < 4; i++) hearts.appendChild(el('span', '', HEART));
+    shrine.appendChild(hearts);
+    doc.parentNode.insertBefore(shrine, doc);
+
+    // The content becomes a hot-pink print card: wrap it in a cream arched niche, add corner blossoms.
+    if (!doc.querySelector('.niche')) {
+      var niche = el('div', 'niche');
+      while (doc.firstChild) niche.appendChild(doc.firstChild);
+      doc.appendChild(niche);
+      ['tl', 'tr', 'bl', 'br'].forEach(function (k) { doc.appendChild(el('span', 'h-corner ' + k, BLOSSOM)); });
+    }
+    // Each project gets an oval window: their own photo if there is one, otherwise a rendered everyday object.
+    doc.querySelectorAll('h2').forEach(function (h2) {
+      if (!/work/i.test(h2.textContent)) return;
+      var ul = h2.nextElementSibling;
+      if (!ul || ul.tagName !== 'UL') return;
+      ul.classList.add('cards');
+      ul.querySelectorAll('li').forEach(function (li, k) {
+        if (li.querySelector('.window')) return;
+        var win = el('span', 'window'); win.setAttribute('aria-hidden', 'true');
+        if (!li.querySelector('img')) {
+          var o = WORK_OBJECTS[k % WORK_OBJECTS.length];
+          var img = new Image(); img.alt = ''; img.src = snapshot(o[0], o[1]);
+          win.appendChild(img);
+        } else {
+          win.appendChild(li.querySelector('img'));
+        }
+        li.insertBefore(win, li.firstChild);
+      });
+    });
+
+    // Paper lilies along the bottom of the page.
+    var lilies = el('div', 'h-lilies'); lilies.setAttribute('aria-hidden', 'true');
+    for (i = 0; i < 7; i++) lilies.appendChild(el('span', '', lily(i * 17)));
+    document.body.appendChild(lilies);
+
+    // The two controls.
     var btns = el('div', 'h-btns');
-    var back = el('button', 'h-btn'); back.type = 'button'; back.textContent = '← professional';
-    back.addEventListener('click', function (e) { flip(false, e); });
+    var back = el('button', 'h-btn'); back.type = 'button'; back.textContent = '← back';
+    back.addEventListener('click', function () { flip(false); });
     var press = el('button', 'h-btn danger'); press.type = 'button'; press.textContent = 'do not press';
     press.addEventListener('click', function () {
       press.disabled = true;
-      stopShow();
-      var d = document.querySelector('.doc'); if (d) d.classList.add('falling');
+      doc.classList.add('falling');
       if (window.letGo) window.letGo();
     });
     btns.appendChild(back); btns.appendChild(press);
     document.body.appendChild(btns);
 
-    // Pixel smileys for the list bullets and the stickers, rendered once per colour.
-    STICKER_COLORS.forEach(function (col, i) {
-      var cv = document.createElement('canvas'); cv.width = cv.height = 16;
-      pixelate(cv, smileySvg(col), .14, function () {
-        stickerArt[col] = cv.toDataURL();
-        if (i === 0) html.style.setProperty('--smiley', 'url(' + stickerArt[col] + ')');
-      });
-    });
-
-    var doc = document.querySelector('.doc');
-    window.addEventListener('pointermove', function (e) {
-      mouse.x = e.clientX; mouse.y = e.clientY;
-    });
-    window.addEventListener('resize', function () { if (html.classList.contains('creative')) drawSky(); });
-    // Click the sky (not the content, not a button) to slap down a glitter smiley sticker.
+    // Click the blue to leave a paper offering.
     document.addEventListener('click', function (e) {
       if (!html.classList.contains('creative')) return;
       if (e.target.closest('.doc, a, button, .h-btns, .foot')) return;
-      var col = pick(STICKER_COLORS);
-      if (!stickerArt[col]) return;
-      var s = el('img', 'h-sticker'); s.src = stickerArt[col]; s.alt = '';
+      var s = el('span', 'h-offering', pick([LILAC, BLOSSOM, HEART]));
       s.style.left = (e.clientX + scrollX) + 'px'; s.style.top = (e.clientY + scrollY) + 'px';
-      s.style.setProperty('--rot', (Math.random() * 50 - 25) + 'deg');
+      s.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
       document.body.appendChild(s);
-      var all = document.querySelectorAll('.h-sticker');
+      var all = document.querySelectorAll('.h-offering');
       if (all.length > 40) all[0].remove();
     });
+
+    window.__relic = cup;
   }
 
-  // Googly physics, at a deliberately low frame rate so the eyes move in little jerks.
-  function jiggle() {
-    floaters.forEach(function (f) {
-      var b = f.cv.getBoundingClientRect(), vb = f.d.vb.split(' '), k = b.width / vb[2];
-      var moved = false;
-      f.eyes.forEach(function (o) {
-        var dx = mouse.x - (b.left + o.cx * k), dy = mouse.y - (b.top + o.cy * k);
-        var dd = Math.hypot(dx, dy) || 1, max = o.r * .45;
-        var tx = dx / dd * max, ty = dy / dd * max + 1.5;
-        o.vx = (o.vx + (tx - o.x) * .3) * .6;
-        o.vy = (o.vy + (ty - o.y) * .3) * .6;
-        o.x += o.vx; o.y += o.vy;
-        var m = Math.hypot(o.x, o.y);
-        if (m > max) { o.x *= max / m; o.y *= max / m; o.vx *= -.6; o.vy *= -.6; }
-        if (Math.abs(o.vx) + Math.abs(o.vy) > .05) moved = true;
-      });
-      if (moved) f.render();
-    });
-  }
-
-  var jiggleTimer;
   function startShow() {
     stopShow();
-    drawSky();
-    if (still) return;
-    skyTimer = setInterval(function () { skyT += 1; drawSky(); }, 160);
-    jiggleTimer = setInterval(jiggle, 90);
+    var cup = window.__relic; if (!cup) return;
+    var ctx = cup.getContext('2d'), meshes = OBJECTS.teacup(), a = .5;
+    function frame() { render3d(ctx, 220, 220, meshes, a, -.42, null, .44); a += .035; }
+    frame();
+    if (!still) spinTimer = setInterval(frame, 50);
   }
-  function stopShow() { clearInterval(skyTimer); clearInterval(jiggleTimer); }
+  function stopShow() { clearInterval(spinTimer); }
 
   function apply(on) {
     // After gravity, the words are lying on the floor; a reload stands them back up.
@@ -255,7 +332,7 @@
     save(on ? 'creative' : 'professional');
   }
 
-  // Switching sides: a blocky dissolve, like an old slideshow transition.
+  // Switching sides: a blocky dissolve.
   var busy = false;
   function dissolve(cover, color, ms, done) {
     var cv = document.querySelector('canvas.h-dissolve');
@@ -267,14 +344,14 @@
     for (i = cells.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = cells[i]; cells[i] = cells[j]; cells[j] = t; }
     ctx.fillStyle = color;
     if (!cover) ctx.fillRect(0, 0, w, h);
-    var t0 = performance.now(), doneN = 0;
+    var t0 = performance.now(), n = 0;
     (function step(now) {
       var target = Math.min(cells.length, Math.floor((now - t0) / ms * cells.length));
-      for (; doneN < target; doneN++) {
-        var c = cells[doneN], x = c % w, y = (c / w) | 0;
+      for (; n < target; n++) {
+        var c = cells[n], x = c % w, y = (c / w) | 0;
         if (cover) ctx.fillRect(x, y, 1, 1); else ctx.clearRect(x, y, 1, 1);
       }
-      if (doneN < cells.length) requestAnimationFrame(step); else { if (!cover) cv.remove(); if (done) done(); }
+      if (n < cells.length) requestAnimationFrame(step); else { if (!cover) cv.remove(); if (done) done(); }
     })(t0);
   }
   function flip(on) {
@@ -282,7 +359,7 @@
     if (still) { apply(on); return; }
     busy = true;
     if (on) loadFonts();
-    var color = on ? '#1f3cff' : '#ffffff';
+    var color = on ? '#2338ff' : '#ffffff';
     dissolve(true, color, 550, function () {
       setTimeout(function () {
         apply(on);
@@ -311,6 +388,6 @@
   try { wipe = sessionStorage.getItem('kaiya-wipe'); sessionStorage.removeItem('kaiya-wipe'); } catch (e) {}
   if (wipe && !still) {
     busy = true;
-    dissolve(false, wipe === 'in' ? '#1f3cff' : '#ffffff', 650, function () { busy = false; });
+    dissolve(false, wipe === 'in' ? '#2338ff' : '#ffffff', 650, function () { busy = false; });
   }
 })();

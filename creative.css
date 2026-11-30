@@ -1,158 +1,229 @@
 /* The creative side. Only applies when <html> has class "creative" (switched on by creative.js).
-   Mood: a sheet of graph paper floating in a pixelated clip-art world. The set (sky, rainbow, hills,
-   googly-eyed fruit) is drawn tiny in creative.js and blown up into chunky dithered pixels.
-   The content stays quiet: one serif for the name, a mono for labels, Comic Sans for the voice.
-   All art is original. */
+   Mood: a handmade shrine to ordinary things. Electric-blue painted ground with silver rays, a lace
+   doily halo holding a faceted early-3D teacup, cut-out paper flowers, hearts, and the work shown on
+   hot-pink print cards. Every picture is pushed to oversaturated, posterized, high-contrast colour
+   (the #offering / #halo SVG filters in creative.js). All art is original. */
 
 .creative {
-  --cobalt: #1f3cff;
-  --deep: #000a80;
-  --hot: #ff3399;
-  --paper: #fffbf2;
-  --ink: #15123a;
-  --soft: #6b6880;
-  --grid: rgba(60, 90, 220, .13);
-  --serif: "Instrument Serif", Georgia, serif;
-  --mono: "Space Mono", ui-monospace, Menlo, monospace;
-  --body: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive;
-  /* Paper fibre: grey noise, used with multiply. */
-  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .42  0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --blue: #2338ff;
+  --ultra: #1220c8;
+  --pink: #ff3d9e;
+  --orange: #ff8a1e;
+  --cream: #fff6e2;
+  --ink: #1a1446;
+  --plum: #7a1d6b;
+  --ribbon: #bfe8ff;
+  --serif: "IM Fell English", Georgia, serif;
+  --caps: "IM Fell English SC", Georgia, serif;
+  /* Paper grain, used with multiply. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Brushy acrylic strokes for the blue ground. */
+  --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.005 .05' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .6  0 0 0 0 1  0 0 1.6 0 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 .creative body {
-  background: var(--deep);
+  background: var(--blue);
   color: var(--ink);
-  font: 16px/1.6 var(--body);
+  font: 19px/1.55 var(--serif);
   min-height: 100vh;
-}
-.creative ::selection { background: var(--cobalt); color: #fff; }
-
-/* ---------- the content: one sheet of graph paper ---------- */
-.creative .doc {
   position: relative;
-  z-index: 5;
-  box-sizing: border-box;
-  width: min(34em, calc(100% - 32px));
-  max-width: none;
-  margin: 72px auto 32px;
-  padding: 40px 32px 28px;
-  color: var(--ink);
+}
+.creative ::selection { background: var(--pink); color: #fff; }
+
+/* ---------- the ground ---------- */
+#hausu, .h-shrine, .h-lilies, .h-defs, .window, .h-corner { display: none; }
+.creative #hausu, .creative .h-shrine { display: block; }
+.creative .h-lilies { display: flex; }
+.h-defs { position: absolute; width: 0; height: 0; }
+.h-ground {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--brush) center / cover no-repeat, var(--grain), radial-gradient(120% 90% at 50% 20%, #3448ff 0%, #2338ff 45%, #1420b8 100%);
+  background-blend-mode: screen, multiply, normal;
+}
+
+/* ---------- the shrine ---------- */
+.h-shrine {
+  position: relative; z-index: 2;
+  width: min(440px, 86vw); aspect-ratio: 1; margin: 40px auto -40px;
+}
+/* Silver rays, like a fan of hatpins. */
+.h-rays {
+  position: absolute; left: 50%; top: 50%; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; pointer-events: none;
+  background: repeating-conic-gradient(from 3deg,
+    transparent 0 10.6deg, #3a3d52 10.6deg 10.9deg, #e9ebf3 10.9deg 11.6deg, #8b8fa6 11.6deg 12deg, transparent 12deg 15deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 9%, #000 10% 22%, transparent 34%);
+          mask: radial-gradient(circle, transparent 0 9%, #000 10% 22%, transparent 34%);
+  opacity: .9;
+}
+.h-ring { position: absolute; inset: 0; pointer-events: none; }
+.h-lilac {
+  position: absolute; left: 50%; top: 50%; width: 54px; margin: -27px 0 0 -27px;
+  transform: rotate(var(--a)) translateY(calc(min(440px, 86vw) * -.62)) rotate(calc(var(--a) * -1 + 20deg)) scale(var(--s));
+  filter: drop-shadow(2px 3px 0 rgba(10, 0, 60, .45));
+}
+.h-lilac svg, .h-hearts svg, .h-corner svg, .h-lilies svg, .h-offering svg { display: block; width: 100%; height: auto; }
+.h-halo { position: absolute; inset: 0; filter: drop-shadow(0 6px 0 rgba(10, 0, 60, .35)); }
+.h-halo .doily { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Inside the halo: a starfield, and the turning teacup. */
+.h-stars {
+  position: absolute; left: 20.5%; top: 20.5%; width: 59%; height: 59%; border-radius: 50%; overflow: hidden;
   background:
-    var(--fibre),
-    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 18px 18px,
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 18px 18px,
-    var(--paper);
-  background-blend-mode: multiply, normal, normal, normal;
-  box-shadow: 6px 6px 0 rgba(0, 0, 20, .35);
-  transform: rotate(-.6deg);
+    radial-gradient(1px 1px at 12% 20%, #fff 99%, transparent), radial-gradient(1px 1px at 70% 14%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 40% 70%, #fff 99%, transparent), radial-gradient(1px 1px at 86% 60%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 22% 84%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 58% 34%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 33% 45%, #fff 99%, transparent), radial-gradient(1px 1px at 78% 86%, #fff 99%, transparent),
+    #05030f;
 }
-/* One strip of tape. */
-.creative .doc::before {
-  content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px;
-  background: var(--fibre), rgba(255, 244, 214, .75); background-blend-mode: multiply;
-  transform: rotate(-3deg);
+.h-relic { display: block; width: 100%; height: 100%; filter: url(#halo) contrast(1.15); image-rendering: pixelated; }
+.h-hearts {
+  position: absolute; left: 50%; bottom: -4%; transform: translateX(-50%);
+  display: flex; gap: 10px;
 }
+.h-hearts span { width: 40px; filter: drop-shadow(2px 3px 0 rgba(10, 0, 60, .45)); }
+.h-hearts span:nth-child(odd) { transform: translateY(-8px) rotate(-8deg); }
+.h-hearts span:nth-child(even) { transform: rotate(6deg); }
 
-.creative h1 {
-  display: block; margin: 0 0 18px; padding: 0; background: none;
-  font: 400 clamp(3rem, 13vw, 5.4rem)/.92 var(--serif);
-  letter-spacing: -.02em;
-  color: var(--ink);
+/* ---------- the content: a hot-pink print card with a cream arched niche ---------- */
+.creative .doc {
+  position: relative; z-index: 3;
+  box-sizing: border-box;
+  width: min(36em, calc(100% - 32px)); max-width: none;
+  margin: 0 auto 40px; padding: 22px;
+  background:
+    var(--grain),
+    radial-gradient(circle at 30% 40%, rgba(120, 30, 200, .9) 0 1.4px, transparent 1.6px) 0 0 / 23px 31px,
+    radial-gradient(circle at 70% 60%, rgba(120, 30, 200, .7) 0 1.1px, transparent 1.3px) 7px 11px / 29px 23px,
+    var(--pink);
+  background-blend-mode: multiply, normal, normal, normal;
+  box-shadow: 0 0 0 2px #fff6e2, 0 0 0 4px var(--plum), 8px 10px 0 4px rgba(8, 0, 60, .45);
 }
-.creative h1 .w { background: none; padding: 0; }
-.creative h2 {
-  display: block;
-  margin: 2em 0 .6em; padding-top: 10px;
-  border-top: 1.5px solid var(--ink);
-  font: 700 11px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase;
-  color: var(--ink);
-}
-.creative a { color: var(--ink); text-decoration: underline 1.5px var(--cobalt); text-underline-offset: 3px; }
-.creative a:visited { color: var(--ink); }
-.creative a:hover { color: #fff; background: var(--cobalt); text-decoration: none; }
-.creative .meta { color: var(--soft); }
-.creative ul { list-style: none; padding-left: 0; }
-.creative li {
+.creative .niche {
   position: relative;
-  margin: 0; padding: 8px 0 8px 28px;
-  border-bottom: 1px dashed rgba(21, 18, 58, .25);
+  padding: 64px 30px 36px;
+  background: var(--grain), var(--cream);
+  background-blend-mode: multiply;
+  border-radius: 50% 50% 18px 18px / 120px 120px 18px 18px;
+  box-shadow: inset 0 0 18px 8px rgba(255, 138, 30, .85), inset 0 0 0 2px rgba(122, 29, 107, .5);
+  text-align: center;
 }
-.creative li::before {
-  content: ""; position: absolute; left: 0; top: 11px; width: 18px; height: 18px;
-  background: var(--smiley) center / contain no-repeat; image-rendering: pixelated;
+.creative .h-corner { display: block; position: absolute; width: 68px; z-index: 2; pointer-events: none; filter: drop-shadow(1px 2px 0 rgba(10, 0, 60, .35)); }
+.creative .h-corner.tl { left: -20px; top: -20px; transform: rotate(-20deg); }
+.creative .h-corner.tr { right: -20px; top: -20px; transform: rotate(25deg) scaleX(-1); }
+.creative .h-corner.bl { left: -18px; bottom: -18px; transform: rotate(200deg) scaleX(-1); }
+.creative .h-corner.br { right: -18px; bottom: -18px; transform: rotate(160deg); }
+
+/* The name, on a ribbon. */
+.creative h1 {
+  position: relative; z-index: 1; display: table; margin: 0 auto 22px; padding: 6px 26px 4px;
+  font: 400 clamp(1.9rem, 7.4vw, 2.9rem)/1.1 var(--caps); letter-spacing: .04em;
+  color: var(--ultra);
+  background: linear-gradient(180deg, #e6f7ff, var(--ribbon));
+  border: 2.5px solid var(--ultra); border-radius: 4px;
+  text-shadow: 1px 1px 0 #fff;
+  box-shadow: 0 3px 0 rgba(18, 32, 200, .35);
 }
-.aside { display: none; }
+.creative h1::before, .creative h1::after {
+  content: ""; position: absolute; top: 12px; width: 26px; height: 100%; z-index: -1;
+  background: #8fd0f5; border: 2.5px solid var(--ultra);
+}
+.creative h1::before { left: -22px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.creative h1::after { right: -22px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+.creative h1 .w { background: none; padding: 0; }
+
+.creative .niche > p { margin: 0 auto 1em; max-width: 26em; }
+.creative h2 {
+  margin: 1.8em 0 .8em;
+  font: 400 1.15rem/1.2 var(--caps); letter-spacing: .25em;
+  color: var(--plum);
+}
+.creative h2::before, .creative h2::after { content: "♥"; margin: 0 .6em; color: var(--pink); font-size: .8em; }
+.creative a { color: var(--ultra); text-decoration: underline 1.5px var(--pink); text-underline-offset: 3px; }
+.creative a:visited { color: var(--plum); }
+.creative a:hover { color: #fff; background: var(--ultra); text-decoration: none; }
+.creative .meta { color: var(--plum); font-style: italic; }
+.creative ul { list-style: none; padding-left: 0; margin: 0; }
+.creative li { margin: 0 0 .5em; }
+
+/* Work: a fanned row of little print cards, each with an oval window. */
+.creative ul.cards {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 22px 18px;
+  padding: 6px 4px 10px;
+}
+.creative ul.cards li {
+  margin: 0; padding: 10px 10px 12px;
+  font-size: 15px; line-height: 1.35;
+  background: var(--grain), #fffdf6; background-blend-mode: multiply;
+  border: 7px solid var(--pink);
+  box-shadow: 0 0 0 1.5px var(--plum), 4px 5px 0 1.5px rgba(8, 0, 60, .35);
+}
+.creative ul.cards li:nth-child(3n+1) { transform: rotate(-3deg); }
+.creative ul.cards li:nth-child(3n+2) { transform: rotate(2deg) translateY(8px); }
+.creative ul.cards li:nth-child(3n) { transform: rotate(-1deg); }
+.creative .window {
+  display: block; margin: 0 auto 10px; width: 82%; aspect-ratio: 3 / 4;
+  border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 3px #fffdf6, 0 0 10px 6px rgba(255, 138, 30, .9);
+}
+.creative .window img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The treatment for every picture on this side, including your own photos. */
+.creative .doc img { filter: url(#offering); }
+
+/* Writing: a simple list with heart bullets. */
+.creative ul:not(.cards) li::before { content: "♥ "; color: var(--pink); }
 
 .creative .foot {
-  position: relative; z-index: 5; max-width: none; text-align: center;
-  color: #fff; font: 700 11px/1.4 var(--mono); letter-spacing: .1em; padding-bottom: 96px;
-  text-shadow: 1px 1px 0 var(--deep), 0 0 6px var(--deep);
+  position: relative; z-index: 3; max-width: none; text-align: center;
+  color: #fff; font: italic 15px/1.4 var(--serif); padding-bottom: 20px;
+  text-shadow: 1px 1px 0 var(--ultra);
 }
 .creative .egg { color: #fff; cursor: pointer; font: inherit; }
 
-/* ---------- the set ---------- */
-#hausu { display: none; }
-.creative #hausu { display: block; }
-.h-layer { position: fixed; inset: 0; pointer-events: none; }
-canvas.h-sky { z-index: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-/* A faint paper/print texture over everything, like a scan of a printout. */
-.h-paper { z-index: 20; background: var(--fibre); mix-blend-mode: multiply; opacity: .35; }
-
-.h-float { position: fixed; z-index: 4; pointer-events: none; }
-.h-float canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
-.h-lemon { width: 120px; top: 14%; left: 6%; animation: h-drift 9s steps(10) infinite; }
-.h-banana { width: 150px; top: 52%; right: 4%; animation: h-drift 11s steps(12) -4s infinite reverse; }
-.h-flower { width: 120px; bottom: 4vh; left: 4%; animation: h-sway 3s steps(4) infinite; transform-origin: 50% 100%; }
-.h-fish { width: 88px; animation: h-swim 30s steps(70) infinite; }
-.h-fish.f1 { top: 34%; }
-.h-fish.f2 { top: 66%; width: 64px; animation-duration: 38s; animation-delay: -15s; }
-@keyframes h-swim {
-  0% { left: -120px; transform: translateY(0); }
-  25% { transform: translateY(-16px); } 75% { transform: translateY(16px); }
-  100% { left: calc(100% + 20px); transform: translateY(0); }
+/* Paper lilies along the bottom of the page. */
+.h-lilies {
+  position: relative; z-index: 2; pointer-events: none;
+  display: flex; justify-content: center; margin: -10px 0 0; padding-bottom: 70px; overflow: hidden;
 }
-@keyframes h-drift {
-  0%, 100% { transform: translate(0, 0) rotate(-8deg); }
-  50% { transform: translate(12px, -28px) rotate(8deg); }
-}
-@keyframes h-sway { 50% { transform: rotate(7deg); } }
+.h-lilies span { flex: 0 0 auto; width: clamp(110px, 18vw, 190px); margin: 0 -18px; filter: drop-shadow(2px 4px 0 rgba(8, 0, 60, .4)); }
+.h-lilies span:nth-child(odd) { transform: translateY(26px) rotate(14deg); }
+.h-lilies span:nth-child(even) { transform: rotate(-9deg); }
 
-/* Pixel glitter smiley stickers, placed by clicking the sky. */
-.h-sticker {
-  position: absolute; z-index: 4; width: 56px; height: 56px; margin: -28px 0 0 -28px; pointer-events: none;
-  image-rendering: pixelated; filter: drop-shadow(3px 3px 0 rgba(0, 0, 20, .35));
+/* Paper offerings left by clicking the blue. */
+.h-offering {
+  position: absolute; z-index: 2; width: 46px; margin: -23px 0 0 -23px; pointer-events: none;
+  filter: drop-shadow(2px 3px 0 rgba(8, 0, 60, .45));
   transform: rotate(var(--rot));
-  animation: h-slap .3s steps(3) both;
+  animation: h-drop .25s ease-out both;
 }
-@keyframes h-slap { from { transform: scale(1.8) rotate(var(--rot)); opacity: 0; } to { transform: scale(1) rotate(var(--rot)); opacity: 1; } }
+@keyframes h-drop { from { transform: scale(1.6) rotate(var(--rot)); opacity: 0; } to { transform: scale(1) rotate(var(--rot)); opacity: 1; } }
 
-/* ---------- the two controls: small paper tags ---------- */
-.h-btns {
-  position: fixed; right: 16px; bottom: 16px; z-index: 26;
-  display: flex; gap: 8px;
-}
+/* ---------- the two controls: little ribbons ---------- */
+.h-btns { position: fixed; right: 16px; bottom: 16px; z-index: 26; display: flex; gap: 8px; }
 .h-btn {
-  font: 700 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
-  padding: 9px 12px; cursor: pointer; color: var(--ink);
-  background: var(--fibre), var(--paper); background-blend-mode: multiply;
-  border: 1.5px solid var(--ink); border-radius: 0;
-  box-shadow: 3px 3px 0 rgba(0, 0, 20, .45);
+  font: 400 15px/1 var(--caps); letter-spacing: .08em;
+  padding: 8px 14px 7px; cursor: pointer; color: var(--ultra);
+  background: linear-gradient(180deg, #e6f7ff, var(--ribbon));
+  border: 2px solid var(--ultra); border-radius: 3px;
+  box-shadow: 3px 3px 0 rgba(8, 0, 60, .45);
 }
-.h-btn:hover { background: var(--cobalt); color: #fff; }
-.h-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(0, 0, 20, .45); }
-.h-btn.danger { color: var(--hot); }
-.h-btn.danger:hover { background: var(--hot); color: #fff; }
-.h-btn:disabled { opacity: .5; cursor: default; }
+.h-btn:hover { background: var(--ultra); color: #fff; }
+.h-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(8, 0, 60, .45); }
+.h-btn.danger { color: #fff; background: var(--pink); border-color: var(--plum); }
+.h-btn.danger:hover { background: var(--plum); }
+.h-btn:disabled { opacity: .55; cursor: default; }
+html:not(.creative) .h-btns { display: none; }
 
 /* ---------- switching sides: blocky dissolve ---------- */
 canvas.h-dissolve { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 100; pointer-events: none; image-rendering: pixelated; }
 
 @media (max-width: 600px) {
-  .creative .doc { margin-top: 48px; padding: 32px 20px 22px; transform: rotate(-.4deg); }
-  .h-lemon { width: 72px; top: 2%; left: 2%; }
-  .h-banana { width: 90px; top: auto; bottom: 30%; right: 0; }
-  .h-flower { width: 70px; bottom: 60px; left: 0; }
-  .h-fish { width: 60px; }
+  .creative body { font-size: 17px; }
+  .h-shrine { margin-top: 24px; }
+  .h-lilac { width: 40px; margin: -20px 0 0 -20px; }
+  .creative .doc { padding: 14px; }
+  .creative .niche { padding: 56px 16px 26px; border-radius: 50% 50% 14px 14px / 80px 80px 14px 14px; }
+  .creative .h-corner { width: 50px; }
+  .creative ul.cards { grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
+  .creative ul.cards li { font-size: 13px; }
   .h-btns { left: 16px; justify-content: center; }
 }
 
@@ -160,19 +231,20 @@ canvas.h-dissolve { position: fixed; inset: 0; width: 100%; height: 100%; z-inde
   .creative *, .creative *::before, .creative *::after { animation: none !important; transition: none !important; }
 }
 
-/* "do not press": the paper empties and the words fall onto the hills (see fall.js). */
-.creative .doc.falling {
-  position: static; transform: none; animation: none;
-  background: transparent; box-shadow: none;
-}
-.creative .doc.falling::before { content: none; }
-.creative .doc.falling h2 { border-color: transparent; }
-.creative .doc.falling li { border-color: transparent; }
-.creative .doc.falling li::before { content: none; }
+/* "do not press": the card empties and the words fall onto the lilies (see fall.js). */
+.creative .doc.falling { position: static; background: transparent; box-shadow: none; }
+.creative .doc.falling .niche { position: static; background: transparent; box-shadow: none; }
+.creative .doc.falling h1 { position: static; background: none; border-color: transparent; box-shadow: none; }
+.creative .doc.falling h1::before, .creative .doc.falling h1::after,
+.creative .doc.falling h2::before, .creative .doc.falling h2::after,
+.creative .doc.falling ul:not(.cards) li::before { content: none; }
+.creative .doc.falling ul.cards li { background: none; border-color: transparent; box-shadow: none; }
+.creative .doc.falling .window, .creative .doc.falling .h-corner { visibility: hidden; }
 .creative .doc.falling ~ .foot { visibility: hidden; }
 .creative .w { z-index: 6; }
-.creative .doc.falling .w { color: #fff; text-shadow: 2px 2px 0 var(--deep); }
-.creative .doc.falling a .w { color: #ffe600; }
+.creative .doc.falling .w { color: #fff; text-shadow: 1px 2px 0 var(--ultra); }
+.creative .doc.falling a .w { color: #ffe24a; }
 /* Absolutely placed falling words must not be trapped inside rotated parents. */
 .creative .doc.falling :not(.w) { transform: none !important; filter: none !important; }
-html:not(.creative) .h-btns { display: none; }
+html.creative { overflow-x: clip; }
+.creative body { overflow: clip; }

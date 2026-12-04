@@ -1,4 +1,4 @@
-// The creative side's loading screen: a chunky gold 3D Om spinning on white, like an old web GIF.
+// The creative side's loading screen: a chunky gold 3D Om spinning on white, like an old web GIF, floating over the lake (images/lake.jpg).
 // Drawn live on a small canvas and scaled up with hard pixels. No images or libraries:
 // the Om glyph comes from a web font, and the 3D is the glyph extruded slice by slice.
 // Use: window.omLoader(ms, onCovered, onDone) — covers the page, calls onCovered once it is
@@ -28,22 +28,61 @@
   function textures(S) {
     function canvas() { var c = document.createElement('canvas'); c.width = c.height = S; return c; }
     function glyph(ctx) {
-      ctx.font = '800 ' + Math.round(S * .86) + 'px ' + FONT;
+      ctx.font = '800 ' + Math.round(S * .8) + 'px ' + FONT;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     }
     var cy = S * .56;
 
-    // Silhouette, used as a mask.
+    // Silhouette, used as a mask. The font's round dot on top is swapped for a diamond, like the pin.
     var mask = canvas(), m = mask.getContext('2d');
     glyph(m); m.fillStyle = '#000'; m.fillText(GLYPH, S / 2, cy);
+    m.fillStyle = '#000';
+    // Find the dot on top (the smallest separate blob in the upper half) and replace it with a diamond.
+    (function diamond() {
+      var img = m.getImageData(0, 0, S, S), px = img.data, seen = new Uint8Array(S * S), best = null;
+      for (var i = 0; i < S * S; i++) {
+        if (seen[i] || px[i * 4 + 3] <= 80) continue;
+        var stack = [i], blob = []; seen[i] = 1;
+        while (stack.length) {
+          var p = stack.pop(); blob.push(p);
+          var x = p % S, y = (p / S) | 0;
+          if (x > 0 && !seen[p - 1] && px[(p - 1) * 4 + 3] > 80) { seen[p - 1] = 1; stack.push(p - 1); }
+          if (x < S - 1 && !seen[p + 1] && px[(p + 1) * 4 + 3] > 80) { seen[p + 1] = 1; stack.push(p + 1); }
+          if (y > 0 && !seen[p - S] && px[(p - S) * 4 + 3] > 80) { seen[p - S] = 1; stack.push(p - S); }
+          if (y < S - 1 && !seen[p + S] && px[(p + S) * 4 + 3] > 80) { seen[p + S] = 1; stack.push(p + S); }
+        }
+        var top = (blob[0] / S) | 0;
+        if (top < S * .45 && blob.length > 4 && (!best || blob.length < best.length)) best = blob;
+      }
+      if (!best || best.length > S * S * .01) return;
+      var minX = S, maxX = 0, minY = S, maxY = 0;
+      best.forEach(function (p) { var x = p % S, y = (p / S) | 0; minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); px[p * 4 + 3] = 0; });
+      for (var yy = minY - 1; yy <= maxY + 1; yy++) for (var xx = minX - 1; xx <= maxX + 1; xx++) {
+        var q = (yy * S + xx) * 4 + 3; if (px[q] <= 80) px[q] = 0;
+      }
+      m.putImageData(img, 0, 0);
+      var cx = (minX + maxX) / 2, r = Math.max(maxX - minX, maxY - minY) * .6, cyy = (minY + maxY) / 2 - r * .7;
+      m.fillStyle = '#000';
+      m.beginPath(); m.moveTo(cx, cyy - r); m.lineTo(cx + r, cyy); m.lineTo(cx, cyy + r); m.lineTo(cx - r, cyy); m.closePath(); m.fill();
+    })();
+    // Thicken the strokes so they are chunky and even, like the pin.
+    (function thicken() {
+      var t = canvas(), tc = t.getContext('2d'), r = S * .011;
+      for (var k = 0; k < 16; k++) { var ang = k / 16 * Math.PI * 2; tc.drawImage(mask, r * Math.cos(ang), r * Math.sin(ang)); }
+      tc.drawImage(mask, 0, 0);
+      m.clearRect(0, 0, S, S); m.drawImage(t, 0, 0);
+    })();
+    function fillMasked(ctx, style) {
+      ctx.save(); ctx.fillStyle = style; ctx.fillRect(0, 0, S, S);
+      ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mask, 0, 0); ctx.restore();
+    }
 
-    // Front face: ochre-gold body, a raised rim lit from the top left, and a thin dark groove inside it.
+    // Front face: flat ochre-gold body with a bevel: bright yellow along the top-left edges,
+    // olive green along the bottom-right, and a thin raised rim line just inside.
     var face = canvas(), f = face.getContext('2d');
-    glyph(f);
-    var g = f.createLinearGradient(0, 0, S * .3, S);
-    g.addColorStop(0, '#b09028'); g.addColorStop(.5, '#937820'); g.addColorStop(1, '#7f6a1a');
-    f.fillStyle = g; f.fillText(GLYPH, S / 2, cy);
-    // Bevel: light along the top-left edges, dark along the bottom-right, then a thin inner rim line.
+    var g = f.createLinearGradient(0, 0, S * .25, S);
+    g.addColorStop(0, '#a48a2a'); g.addColorStop(.55, '#927823'); g.addColorStop(1, '#86701e');
+    fillMasked(f, g);
     function band(color, dx, dy) {
       var c = canvas(), b = c.getContext('2d');
       b.fillStyle = color; b.fillRect(0, 0, S, S);
@@ -51,35 +90,39 @@
       b.globalCompositeOperation = 'destination-out'; b.drawImage(mask, dx, dy);
       return c;
     }
-    var o = S * .022;
-    var lightBand = band('#f4e35a', o, o), darkBand = band('#4f3a08', -o, -o);
-    var rimLine = band('#c8d23c', o * .45, o * .45);
+    var o = S * .02;
     f.save();
     f.globalCompositeOperation = 'source-atop';
-    // a soft orange-to-olive sheen across the body
-    var sheen = f.createLinearGradient(0, S * .2, 0, S * .9);
-    sheen.addColorStop(0, 'rgba(255,215,80,.35)'); sheen.addColorStop(.5, 'rgba(255,150,30,.3)'); sheen.addColorStop(1, 'rgba(120,150,20,.35)');
+    var sheen = f.createLinearGradient(0, S * .3, 0, S * .95);
+    sheen.addColorStop(0, 'rgba(255,190,60,0)'); sheen.addColorStop(.6, 'rgba(240,150,30,.25)'); sheen.addColorStop(1, 'rgba(140,160,20,.3)');
     f.fillStyle = sheen; f.fillRect(0, 0, S, S);
-    f.drawImage(lightBand, 0, 0);
-    f.drawImage(darkBand, 0, 0);
-    f.globalAlpha = .9; f.drawImage(rimLine, -o * 1.2, -o * 1.2);
+    f.drawImage(band('#f3dc52', o, o), 0, 0);
+    f.drawImage(band('#6e7a12', -o, -o), 0, 0);
+    // inner rim: a light line and an olive line, offset inward
+    f.drawImage(band('#e9c948', o * .5, o * .5), o * 1.4, o * 1.4);
     f.restore();
 
     // Side wall: banded vertical gradient, yellow-green on top down to dark brown.
-    function wall(top, mid, low, bot) {
+    function wall(stops) {
       var c = canvas(), w = c.getContext('2d');
-      var wg = w.createLinearGradient(0, S * .1, 0, S * .95);
-      wg.addColorStop(0, top); wg.addColorStop(.35, mid); wg.addColorStop(.7, low); wg.addColorStop(1, bot);
-      w.fillStyle = wg; w.fillRect(0, 0, S, S);
-      w.globalCompositeOperation = 'destination-in'; w.drawImage(mask, 0, 0);
+      var wg = w.createLinearGradient(0, S * .08, 0, S * .98);
+      stops.forEach(function (st, i) { wg.addColorStop(i / (stops.length - 1), st); });
+      fillMasked(w, wg);
       return c;
     }
+    var edge = canvas(); fillMasked(edge.getContext('2d'), '#e8dc4c');
     return {
       face: face,
-      lit: wall('#d6d84a', '#c99a2e', '#9a6420', '#5a340e'),
-      shade: wall('#9aa22a', '#8c5f1c', '#5e3810', '#3a1f06')
+      edge: edge,
+      lit: wall(['#e2e04e', '#c8b838', '#d29a2e', '#a86a1e', '#6e4412']),
+      shade: wall(['#a8b02c', '#8f7a22', '#8a5418', '#5c3410', '#3a2008'])
     };
   }
+  fontReady();
+  var LAKE = (function () {
+    var src = document.currentScript && document.currentScript.src;
+    return src ? new URL('images/lake.jpg', src).href : 'images/lake.jpg';
+  })();
 
   function makeSpinner() {
     var S = RES;
@@ -91,7 +134,7 @@
       if (!T) return;
       var a = step / STEPS * Math.PI * 2;
       var c = Math.cos(a), s = Math.sin(a);
-      var D = S * .2;                       // extrusion depth
+      var D = S * .27;                       // extrusion depth
       var sx = Math.max(.14, Math.abs(c));
       ctx.clearRect(0, 0, S, S);
       ctx.imageSmoothingEnabled = false;
@@ -115,6 +158,7 @@
         var z = (-front) * D / 2 + front * D * k / n;
         draw(wallTex, z, c < 0);
       }
+      draw(T.edge, front * (D / 2 - .6), c < 0);   // a bright lip where the face meets the sides
       draw(T.face, front * D / 2, c < 0);
 
       // Hard edges: snap alpha so the outline is jagged, like a GIF on white.
@@ -136,10 +180,10 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.om-loader{position:fixed;inset:0;z-index:200;background:#fff;display:grid;place-items:center;' +
+    '.om-loader{position:fixed;inset:0;z-index:200;background:#9fb0c8 url(' + LAKE + ') center/cover no-repeat;display:grid;place-items:center;' +
     'opacity:0;transition:opacity .35s steps(4)}' +
     '.om-loader.on{opacity:1}' +
-    '.om-loader canvas{width:min(62vmin,420px);height:auto;image-rendering:pixelated}';
+    '.om-loader canvas{width:min(62vmin,420px);height:auto;image-rendering:pixelated;filter:drop-shadow(6px 8px 0 rgba(20,24,40,.35))}';
   document.head.appendChild(css);
 
   window.omLoader = function (ms, onCovered, onDone, instant) {

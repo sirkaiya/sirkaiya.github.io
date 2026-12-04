@@ -22,7 +22,7 @@
   color-scheme: light;
 }
 .creative body {
-  background: var(--blue);
+  background: #8fa2c0;
   color: var(--ink);
   font: 19px/1.55 var(--serif);
   min-height: 100vh;
@@ -37,8 +37,8 @@
 .h-defs { position: absolute; width: 0; height: 0; }
 .h-ground {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: var(--brush) center / cover no-repeat, var(--grain), radial-gradient(120% 90% at 50% 20%, #3448ff 0%, #2338ff 45%, #1420b8 100%);
-  background-blend-mode: screen, multiply, normal;
+  /* Kaiya's lake (images/lake.jpg): the background for the whole creative side. */
+  background: #8fa2c0 url(images/lake.jpg) center / cover no-repeat;
 }
 
 /* ---------- the shrine ---------- */

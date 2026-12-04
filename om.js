@@ -67,7 +67,7 @@
     })();
     // Thicken the strokes so they are chunky and even, like the pin.
     (function thicken() {
-      var t = canvas(), tc = t.getContext('2d'), r = S * .011;
+      var t = canvas(), tc = t.getContext('2d'), r = S * .004;
       for (var k = 0; k < 16; k++) { var ang = k / 16 * Math.PI * 2; tc.drawImage(mask, r * Math.cos(ang), r * Math.sin(ang)); }
       tc.drawImage(mask, 0, 0);
       m.clearRect(0, 0, S, S); m.drawImage(t, 0, 0);

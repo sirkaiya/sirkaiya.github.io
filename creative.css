@@ -376,3 +376,49 @@ html.creative { overflow-x: clip; }
     6px 7px 4px rgba(20, 20, 60, .55);
 }
 .creative .doc.falling .niche h1 .w { color: #1f4dff; }
+
+/* Dec 4 (later): no shrine at all (doily, teacup, lilac flowers, hearts); square-topped panel; much more neon name. */
+.creative .h-shrine { display: none !important; }
+.creative .doc { margin-top: 56px; }
+.creative .niche { border-radius: 0 0 18px 18px; padding-top: 34px; }
+.creative .niche h1 {
+  color: #5c8cff;
+  -webkit-text-stroke: 1.5px #e4eeff;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 6px #8fb4ff,
+    0 0 12px #3f74ff,
+    0 0 22px #1f55ff,
+    0 0 38px #1f55ff,
+    0 0 60px #0a3cff,
+    0 0 90px #0a3cff,
+    5px 6px 3px rgba(10, 10, 60, .45);
+  animation: p-neon 4s steps(1) infinite;
+}
+@keyframes p-neon {
+  0%, 100% { opacity: 1; }
+  62% { opacity: .82; } 63% { opacity: 1; } 65% { opacity: .9; } 66% { opacity: 1; }
+}
+@media (max-width: 600px) {
+  .creative .doc { margin-top: 32px; }
+  .creative .niche { border-radius: 0 0 14px 14px; }
+}
+.creative .niche h1 {
+  color: #1a5cff;
+  -webkit-text-stroke: 2px #ffffff;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 8px #00c8ff,
+    0 0 16px #0a7bff,
+    0 0 28px #0050ff,
+    0 0 44px #0038ff,
+    0 0 70px #0030ff,
+    5px 6px 3px rgba(10, 10, 60, .35);
+}
+/* Neon all round: the pink frame and the photo rings glow too. */
+.creative .doc {
+  box-shadow: 0 0 0 2px #fff6e2, 0 0 0 4px #ff2fa0, 0 0 18px 6px #ff2fa0, 0 0 46px 10px rgba(255, 47, 160, .7), 8px 10px 0 4px rgba(8, 0, 60, .35);
+}
+.creative .niche .window { filter: drop-shadow(0 0 8px rgba(0, 200, 255, .9)); }
+.creative .p-lines line { filter: drop-shadow(0 0 3px #fff); }

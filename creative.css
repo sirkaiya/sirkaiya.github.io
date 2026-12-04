@@ -422,3 +422,8 @@ html.creative { overflow-x: clip; }
 }
 .creative .niche .window { filter: drop-shadow(0 0 8px rgba(0, 200, 255, .9)); }
 .creative .p-lines line { filter: drop-shadow(0 0 3px #fff); }
+
+/* Pixel-art cutouts stay crisp. The body's top margin no longer collapses, so the
+   panel's glow and top blossoms aren't clipped by the body's overflow clip. */
+.creative body { display: flow-root; }
+.creative .niche .window img { image-rendering: pixelated; }

@@ -199,7 +199,7 @@
 
   // ---------------------------------------------------------------------------
   var built = false, spinTimer;
-  var WORK_OBJECTS = [['egg', '#6a4fd8'], ['bulb', '#ff6a00'], ['mug', '#c02aff'], ['teacup', '#9dff3d']];
+  var WORK_OBJECTS = [['chair', '#6a4fd8'], ['rose', '#29d3ff'], ['mug', '#c02aff'], ['teacup', '#9dff3d']];
 
   function loadFonts() {
     if (document.getElementById('h-fonts')) return;
@@ -209,8 +209,79 @@
     document.head.appendChild(l);
   }
 
+  // Some cutouts are chunky pixel art instead of 3D renders: one letter per pixel.
+  var PIXEL = {
+    chair: { pal: { o: '#2a1206', y: '#ffd27a', w: '#e0822b', d: '#8a4a14' }, rows: [
+      '.....oooooooooooo.....',
+      '.....oyyyyyyyyyyo.....',
+      '.....owwwwwwwwwwo.....',
+      '.....oddddddddddo.....',
+      '.....oooooooooooo.....',
+      '......owo....owo......',
+      '......owo....owo......',
+      '.....oooooooooooo.....',
+      '.....oyyyyyyyyyyo.....',
+      '.....oddddddddddo.....',
+      '.....oooooooooooo.....',
+      '......owo....owo......',
+      '......owo....owo......',
+      '...oooooooooooooooo...',
+      '..oyyyyyyyyyyyyyyyyo..',
+      '.owwwwwwwwwwwwwwwwwwo.',
+      '.oddddddddddddddddddo.',
+      '.oooooooooooooooooooo.',
+      '..owo.owo....owo.owo..',
+      '..owo.owo....owo.owo..',
+      '..owo.ooo....ooo.owo..',
+      '..owo............owo..',
+      '..owo............owo..',
+      '..ooo............ooo..'] },
+    rose: { pal: { o: '#3a0010', r: '#ff1f3d', R: '#b0002a', p: '#ff9fb0', k: '#06380c', g: '#2ee048', G: '#0f8a24' }, rows: [
+      '........oooooo........',
+      '......oorrrppoo.......',
+      '.....orrRRrrpppo......',
+      '....orRRrrRRrrppo.....',
+      '...orRrrooorrRrppo....',
+      '...orRroRRrorRrrpo....',
+      '...orRrorrRorRrrro....',
+      '...orRRroooRRrrRro....',
+      '....orRRRRRRrrRro.....',
+      '.....orrRRRRRRro......',
+      '......oorrrrrroo......',
+      '........kGggGk........',
+      '..........kgk.........',
+      '..........kgk.........',
+      '...kkk....kgk.........',
+      '..kgggk...kgk...kkk...',
+      '..kgGggkk.kgk..kgggk..',
+      '...kkGGggkkgkkgggGGk..',
+      '.....kkkkkkgkkkkkk....',
+      '..........kgk.........',
+      '..........kgk.........',
+      '..........kgk.........',
+      '..........kgk.........',
+      '..........kkk.........'] }
+  };
+  function pixelArt(ctx, w, h, art, bg) {
+    var cell = 5, rows = art.rows, ox = Math.round((w - rows[0].length * cell) / 2), oy = Math.round((h - rows.length * cell) / 2);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        var c = art.pal[row[x]]; if (!c) continue;
+        ctx.fillStyle = 'rgba(10,0,60,.35)'; ctx.fillRect(ox + x * cell + 4, oy + y * cell + 5, cell, cell);
+      }
+    });
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        var c = art.pal[row[x]]; if (!c) continue;
+        ctx.fillStyle = c; ctx.fillRect(ox + x * cell, oy + y * cell, cell, cell);
+      }
+    });
+  }
+
   function snapshot(name, bg) {
     var c = document.createElement('canvas'); c.width = 180; c.height = 240;
+    if (PIXEL[name]) { pixelArt(c.getContext('2d'), 180, 240, PIXEL[name], bg); return c.toDataURL(); }
     render3d(c.getContext('2d'), 180, 240, OBJECTS[name](), .6, -.38, bg, .5);
     return c.toDataURL();
   }

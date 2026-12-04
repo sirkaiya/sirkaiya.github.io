@@ -134,7 +134,7 @@
       if (!T) return;
       var a = step / STEPS * Math.PI * 2;
       var c = Math.cos(a), s = Math.sin(a);
-      var D = S * .27;                       // extrusion depth
+      var D = S * .16;                       // extrusion depth
       var sx = Math.max(.14, Math.abs(c));
       ctx.clearRect(0, 0, S, S);
       ctx.imageSmoothingEnabled = false;

@@ -359,6 +359,12 @@
     if (still) { apply(on); return; }
     busy = true;
     if (on) loadFonts();
+    // Going in: the spinning Om loading screen (om.js).
+    if (on && window.omLoader) {
+      try { sessionStorage.setItem('kaiya-om', '1'); } catch (e) {}
+      window.omLoader(2600, function () { apply(true); }, function () { busy = false; });
+      return;
+    }
     var color = on ? '#2338ff' : '#ffffff';
     dissolve(true, color, 550, function () {
       setTimeout(function () {
@@ -381,13 +387,20 @@
   });
 
   // Coming back to a page while already on the creative side.
-  if (html.classList.contains('creative')) apply(true);
+  if (html.classList.contains('creative')) {
+    apply(true);
+    // The first page of a visit on the creative side also gets the loading screen.
+    var seen = false;
+    try { seen = sessionStorage.getItem('kaiya-om') === '1'; sessionStorage.setItem('kaiya-om', '1'); } catch (e) {}
+    if (!seen && !still && window.omLoader) window.omLoader(2200);
+  }
 
   // If the switch needed a reload (the words had already fallen), finish the dissolve here.
   var wipe = null;
   try { wipe = sessionStorage.getItem('kaiya-wipe'); sessionStorage.removeItem('kaiya-wipe'); } catch (e) {}
   if (wipe && !still) {
     busy = true;
-    dissolve(false, wipe === 'in' ? '#2338ff' : '#ffffff', 650, function () { busy = false; });
+    if (wipe === 'in' && window.omLoader) window.omLoader(2200, null, function () { busy = false; }, true);
+    else dissolve(false, wipe === 'in' ? '#2338ff' : '#ffffff', 650, function () { busy = false; });
   }
 })();

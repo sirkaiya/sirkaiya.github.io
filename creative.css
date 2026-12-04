@@ -248,3 +248,114 @@ canvas.h-dissolve { position: fixed; inset: 0; width: 100%; height: 100%; z-inde
 .creative .doc.falling :not(.w) { transform: none !important; filter: none !important; }
 html.creative { overflow-x: clip; }
 .creative body { overflow: clip; }
+
+/* ===================================================================
+   The Kaiya Patel panel as a crammed, loud info-poster: glowing yellow,
+   all-caps Comic Sans in red / blue / green / magenta, round cutouts with
+   coloured rings, glowing hearts, connector lines and "pic." notes.
+   The pink frame, dots and corner blossoms around it stay as they were.
+   =================================================================== */
+.creative .niche {
+  --comic: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive;
+  position: relative;
+  padding: 40px 22px 26px;
+  font: 700 15px/1.3 var(--comic);
+  text-transform: uppercase;
+  text-align: left;
+  color: #111;
+  background:
+    radial-gradient(60% 45% at 50% 52%, #fffef0 0%, rgba(255, 255, 230, .85) 30%, rgba(255, 248, 120, 0) 70%),
+    radial-gradient(120% 90% at 50% 50%, #fff36b 0%, #ffe81a 55%, #f9d300 100%);
+  box-shadow: inset 0 0 0 2px rgba(122, 29, 107, .5);
+}
+.creative .niche a { color: #0a2fd6; text-decoration: underline 2px #e8007a; }
+.creative .niche a:hover { color: #fff; background: #0a2fd6; }
+
+/* Headline: big red caps, no ribbon. */
+.creative .niche h1 {
+  display: block; margin: 0 0 6px; padding: 0;
+  font: 700 clamp(1.9rem, 7.6vw, 3.1rem)/1 var(--comic);
+  letter-spacing: .01em; text-align: center; text-transform: uppercase;
+  color: #e0101e; background: none; border: 0; box-shadow: none;
+  text-shadow: 2px 2px 0 #fff, 0 0 12px rgba(255, 255, 255, .8);
+}
+.creative .niche h1::before, .creative .niche h1::after { content: none; }
+
+.creative .p-stamp {
+  position: absolute; top: 12px; right: 18px;
+  font: 700 10px/1.15 var(--comic); color: #6b1a8a; text-align: right;
+}
+.creative .niche .p-contact { text-align: center; font-size: 14px; margin-bottom: 14px; color: #0a2fd6; }
+
+/* Crammed body text in alternating colours. */
+.creative .niche > p { max-width: none; margin: 0 0 12px; font-size: 15px; line-height: 1.25; }
+.creative .p-blue { color: #0a2fd6; }
+.creative .p-red { color: #e0101e; }
+.creative .p-green { color: #0b9a2a; }
+.creative .p-magenta { color: #d1009a; }
+.creative .p-black { color: #111; }
+
+/* Section labels like the poster's: bold, black, with an equals-sign tag. */
+.creative .niche h2 {
+  display: inline-block; margin: 14px 0 8px;
+  font: 700 clamp(1.05rem, 4vw, 1.4rem)/1.1 var(--comic); letter-spacing: 0;
+  color: #111; text-transform: uppercase;
+}
+.creative .niche h2::before { content: none; }
+.creative .niche h2::after { content: " " attr(data-eq); color: #e0101e; font-size: .75em; margin: 0; }
+.creative .niche h2 + ul:not(.cards) { margin-top: 0; }
+
+/* Work: round cutouts with thick coloured rings, joined by lines to a glowing heart. */
+.creative .niche ul.cards {
+  position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 26px 14px; padding: 10px 0 6px;
+}
+.creative .niche ul.cards li {
+  position: relative; z-index: 1; margin: 0; padding: 0; transform: none !important;
+  background: none; border: 0; box-shadow: none;
+  font: 700 12.5px/1.2 var(--comic); text-align: center; color: #0a2fd6;
+}
+.creative .niche ul.cards li:nth-child(2) { margin-top: 34px; color: #d1009a; }
+.creative .niche ul.cards li:nth-child(3) { color: #0b9a2a; }
+.creative .niche .window {
+  position: relative; overflow: visible;
+  width: 112px; height: 112px; aspect-ratio: auto; margin: 0 auto 8px; border-radius: 50%;
+  box-shadow: 0 0 0 5px #e0101e, 0 0 0 7px #fff, 0 0 16px 8px rgba(255, 255, 255, .9);
+}
+.creative .niche ul.cards li:nth-child(4n+2) .window { box-shadow: 0 0 0 5px #0b9a2a, 0 0 0 7px #fff, 0 0 16px 8px rgba(255, 255, 255, .9); }
+.creative .niche ul.cards li:nth-child(4n+3) .window { box-shadow: 0 0 0 5px #d1009a, 0 0 0 7px #fff, 0 0 16px 8px rgba(255, 255, 255, .9); }
+.creative .niche ul.cards li:nth-child(4n+4) .window { box-shadow: 0 0 0 5px #0a2fd6, 0 0 0 7px #fff, 0 0 16px 8px rgba(255, 255, 255, .9); }
+.creative .niche .window img { border-radius: 50%; }
+.creative .niche .pic {
+  position: absolute; right: -14px; bottom: -6px;
+  font: 700 10px/1 var(--comic); color: #111; background: #fff36b; padding: 1px 3px; text-transform: none;
+}
+.creative .p-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
+.creative .p-lines line { stroke-width: 3; stroke-linecap: round; }
+.creative .p-lines .c0 { stroke: #e0101e; }
+.creative .p-lines .c1 { stroke: #0b9a2a; stroke-dasharray: 6 5; }
+.creative .p-lines .c2 { stroke: #d1009a; }
+.creative .p-lines .c3 { stroke: #0a2fd6; }
+.creative .p-heart {
+  position: absolute; z-index: 2; width: 30px; height: 30px; margin: -15px 0 0 -15px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 36 C6 26 2 18 6 11 C10 4 18 6 20 12 C22 6 30 4 34 11 C38 18 34 26 20 36Z' fill='%23ff2040' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #ffb000);
+  animation: p-beat 1.4s steps(2) infinite;
+}
+@keyframes p-beat { 50% { transform: scale(1.15); } }
+
+/* Writing: blue caps lines with little glowing hearts. */
+.creative .niche ul:not(.cards) li { color: #0a2fd6; font-size: 15px; }
+.creative .niche ul:not(.cards) li::before { content: "♥ "; color: #ff2040; text-shadow: 0 0 6px #fff; }
+.creative .niche .meta { color: #d1009a; font-style: normal; }
+
+@media (max-width: 600px) {
+  .creative .niche { padding: 36px 12px 20px; }
+  .creative .niche ul.cards { grid-template-columns: repeat(2, 1fr); }
+  .creative .niche ul.cards li:nth-child(2) { margin-top: 26px; }
+  .creative .niche .window { width: 96px; height: 96px; }
+}
+
+/* "do not press": clear the poster so the words can fall. */
+.creative .doc.falling .niche { background: transparent; }
+.creative .doc.falling .p-lines, .creative .doc.falling .p-heart, .creative .doc.falling .p-stamp, .creative .doc.falling .pic { visibility: hidden; }

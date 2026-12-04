@@ -276,6 +276,61 @@
       });
     });
 
+    // The panel as a crammed info-poster: a "processed on" stamp, sentences in loud colours,
+    // "pic." numbers on the round cutouts, glowing hearts, and lines joining it all up.
+    var niche = doc.querySelector('.niche');
+    if (niche && !niche.querySelector('.p-stamp')) {
+      var d = new Date(document.lastModified || Date.now());
+      niche.insertBefore(el('div', 'p-stamp', 'PROCESSED ON<br>' + (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear()), niche.firstChild);
+      var COLORS = ['p-blue', 'p-red', 'p-green', 'p-magenta', 'p-black'];
+      var ci = 0;
+      niche.querySelectorAll(':scope > p').forEach(function (p, pi) {
+        if (pi === 0) { p.classList.add('p-contact'); return; }
+        p.childNodes.forEach(function (n) {
+          if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+          var frag = document.createDocumentFragment();
+          n.nodeValue.split(/(?<=[.!?:])\s+/).forEach(function (sent, k) {
+            if (k) frag.appendChild(document.createTextNode(' '));
+            var sp = el('span', COLORS[ci++ % COLORS.length]); sp.textContent = sent; frag.appendChild(sp);
+          });
+          n.parentNode.replaceChild(frag, n);
+        });
+      });
+      niche.querySelectorAll('h2').forEach(function (h2) { h2.setAttribute('data-eq', /work/i.test(h2.textContent) ? '= SEE PICS.' : '= READ BELOW'); });
+      var PICS = [811, 682, 286, 514, 796, 1243];
+      niche.querySelectorAll('ul.cards li').forEach(function (li, k) {
+        var w = li.querySelector('.window');
+        if (w) w.appendChild(el('span', 'pic', 'pic. ' + PICS[k % PICS.length]));
+      });
+      var cards = niche.querySelector('ul.cards');
+      if (cards) {
+        var lines = document.createElementNS(NS, 'svg'); lines.setAttribute('class', 'p-lines'); lines.setAttribute('aria-hidden', 'true');
+        cards.insertBefore(lines, cards.firstChild);
+        var hearts = [];
+        var drawLines = function () {
+          var box = cards.getBoundingClientRect(), wins = cards.querySelectorAll('.window');
+          if (!box.width) return;
+          lines.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+          var pts = [], out = '';
+          wins.forEach(function (w) { var r = w.getBoundingClientRect(); pts.push([r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]); });
+          hearts.forEach(function (h) { h.remove(); }); hearts = [];
+          for (var k = 0; k + 1 < pts.length; k++) {
+            var a = pts[k], b = pts[k + 1];
+            if (Math.abs(a[1] - b[1]) > 160) continue;   // wrapped onto a new row: no line
+            out += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" class="c' + (k % 4) + '"/>';
+            var h = el('span', 'p-heart'); h.setAttribute('aria-hidden', 'true');
+            h.style.left = (a[0] + b[0]) / 2 + 'px'; h.style.top = (a[1] + b[1]) / 2 + 'px';
+            cards.appendChild(h); hearts.push(h);
+          }
+          lines.innerHTML = out;
+        };
+        drawLines();
+        window.addEventListener('resize', drawLines);
+        if (document.fonts) document.fonts.ready.then(drawLines);
+        setTimeout(drawLines, 600);
+      }
+    }
+
     // Paper lilies along the bottom of the page.
     var lilies = el('div', 'h-lilies'); lilies.setAttribute('aria-hidden', 'true');
     for (i = 0; i < 7; i++) lilies.appendChild(el('span', '', lily(i * 17)));

@@ -531,36 +531,72 @@
   }
 })();
 
-// Creative side only: a trail of soap bubbles drifting off the cursor. Each one floats up,
-// wobbles side to side, swells a little, and pops. Mouse/trackpad only; off for reduced motion.
+// Creative side only: a trail of soap bubbles drifting lazily off the cursor, drawn to look like
+// real ones caught in sunlight: a faint lilac tint, thin rainbow rims, and bright bokeh glints.
+// Mouse/trackpad only; off for reduced motion.
 (function () {
   if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var html = document.documentElement, layer = null, bubbles = [], last = null, raf = null, MAX = 40;
+  var html = document.documentElement, layer = null, bubbles = [], last = null, raf = null, MAX = 34, sprites = null;
+
+  // A few bubble pictures, drawn once on canvas and reused.
+  function drawSprite(seed) {
+    var N = 160, c = document.createElement('canvas'); c.width = c.height = N;
+    var g = c.getContext('2d'), R = N * .4, cx = N / 2, cy = N / 2, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    // body: hazy lilac-blue film, a little brighter at the edge
+    var body = g.createRadialGradient(cx - R * .2, cy - R * .25, R * .1, cx, cy, R);
+    body.addColorStop(0, 'rgba(200,190,255,.05)'); body.addColorStop(.7, 'rgba(150,140,255,.12)'); body.addColorStop(1, 'rgba(210,180,255,.32)');
+    g.fillStyle = body; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    // swirly colour in the film
+    for (var k = 0; k < 3; k++) {
+      var a = rnd() * 6.28, sw = g.createRadialGradient(cx + Math.cos(a) * R * .45, cy + Math.sin(a) * R * .45, 0, cx + Math.cos(a) * R * .45, cy + Math.sin(a) * R * .45, R * .6);
+      sw.addColorStop(0, ['rgba(255,120,220,.16)', 'rgba(120,255,200,.12)', 'rgba(255,210,90,.14)'][k]); sw.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sw; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    }
+    // rainbow rim, thin, with uneven strength around the circle
+    var off = rnd() * 6.28, cols = ['255,70,200', '255,200,60', '90,255,170', '60,190,255', '120,90,255', '255,70,200'];
+    var rim = g.createConicGradient ? g.createConicGradient(off, cx, cy) : null;
+    if (rim) cols.forEach(function (col, i) { rim.addColorStop(i / (cols.length - 1), 'rgba(' + col + ',' + (.55 + .4 * Math.abs(Math.sin(i * 1.7 + off))) + ')'); });
+    g.lineWidth = N * .03; g.strokeStyle = rim || 'rgba(255,120,220,.8)';
+    g.shadowColor = 'rgba(255,255,255,.6)'; g.shadowBlur = N * .03;
+    g.beginPath(); g.arc(cx, cy, R - N * .015, 0, 7); g.stroke();
+    g.lineWidth = N * .012; g.globalAlpha = .5; g.beginPath(); g.arc(cx, cy, R - N * .05, 0, 7); g.stroke(); g.globalAlpha = 1;
+    // bokeh glints: little blazing dots hugging the rim, clustered top-left and bottom-right like sun in a window
+    var gl = ['255,255,240', '255,225,120', '255,150,230', '150,240,255', '255,255,255'];
+    for (var j = 0; j < 7; j++) {
+      var base = j < 4 ? -2.3 : .85, ang = base + (rnd() - .5) * 1.1, rr = R * (.8 + rnd() * .14), sz = N * (.012 + rnd() * .025);
+      var x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr, col = gl[(rnd() * gl.length) | 0];
+      var hg = g.createRadialGradient(x, y, 0, x, y, sz * 3.2);
+      hg.addColorStop(0, 'rgba(255,255,255,1)'); hg.addColorStop(.3, 'rgba(' + col + ',.95)'); hg.addColorStop(1, 'rgba(' + col + ',0)');
+      g.shadowBlur = 0; g.fillStyle = hg; g.beginPath(); g.arc(x, y, sz * 3.2, 0, 7); g.fill();
+    }
+    return c.toDataURL();
+  }
   function ensureLayer() {
+    if (!sprites) { sprites = []; for (var s = 1; s <= 8; s++) sprites.push(drawSprite(s * 7919)); }
     if (!layer) { layer = document.createElement('div'); layer.className = 'bubble-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); }
   }
   function spawn(x, y, vx, vy) {
     ensureLayer();
     if (bubbles.length >= MAX) { var old = bubbles.shift(); old.el.remove(); }
-    var size = 14 + Math.random() * Math.random() * 46;
+    var size = 16 + Math.random() * Math.random() * 56;
     var el = document.createElement('span'); el.className = 'bubble';
     el.style.width = el.style.height = size + 'px';
-    el.style.setProperty('--hue', Math.round(Math.random() * 360) + 'deg');
+    el.style.backgroundImage = 'url(' + sprites[(Math.random() * sprites.length) | 0] + ')';
     layer.appendChild(el);
-    bubbles.push({ el: el, x: x, y: y, vx: vx * .12 + (Math.random() - .5) * .6, vy: vy * .12 - .3 - Math.random() * .5,
-      size: size, age: 0, life: 110 + Math.random() * 120, ph: Math.random() * 6.28, wob: .4 + Math.random() * .9 });
+    bubbles.push({ el: el, x: x, y: y, vx: vx * .03 + (Math.random() - .5) * .3, vy: vy * .03 - .04 - Math.random() * .12,
+      size: size, age: 0, life: 300 + Math.random() * 260, ph: Math.random() * 6.28, wob: .15 + Math.random() * .3, rot: (Math.random() - .5) * .3 });
     if (!raf) raf = requestAnimationFrame(tick);
   }
   function tick() {
     raf = null;
     for (var i = bubbles.length - 1; i >= 0; i--) {
       var b = bubbles[i]; b.age++;
-      b.vx *= .97; b.vy = b.vy * .985 - .012;
-      b.x += b.vx + Math.sin(b.age * .05 + b.ph) * b.wob * .5; b.y += b.vy;
-      var t = b.age / b.life, s = .6 + Math.min(1, t * 4) * .4, sq = 1 + Math.sin(b.age * .09 + b.ph) * .05;
-      var pop = t > .94 ? 1 + (t - .94) * 8 : 1, op = t > .94 ? Math.max(0, 1 - (t - .94) * 16) : Math.min(1, t * 8);
-      b.el.style.transform = 'translate(' + (b.x - b.size / 2) + 'px,' + (b.y - b.size / 2) + 'px) scale(' + (s * pop * sq) + ',' + (s * pop / sq) + ')';
+      b.vx *= .985; b.vy = Math.max(-.35, b.vy * .99 - .0015);
+      b.x += b.vx + Math.sin(b.age * .018 + b.ph) * b.wob; b.y += b.vy + Math.cos(b.age * .013 + b.ph) * .08;
+      var t = b.age / b.life, s = .7 + Math.min(1, t * 3) * .3, sq = 1 + Math.sin(b.age * .035 + b.ph) * .04;
+      var pop = t > .95 ? 1 + (t - .95) * 5 : 1, op = t > .95 ? Math.max(0, 1 - (t - .95) * 20) : Math.min(1, t * 10);
+      b.el.style.transform = 'translate(' + (b.x - b.size / 2) + 'px,' + (b.y - b.size / 2) + 'px) rotate(' + (b.age * b.rot) + 'deg) scale(' + (s * pop * sq) + ',' + (s * pop / sq) + ')';
       b.el.style.opacity = op;
       if (t >= 1) { b.el.remove(); bubbles.splice(i, 1); }
     }
@@ -571,6 +607,6 @@
     if (!last) { last = { x: e.clientX, y: e.clientY, d: 0 }; return; }
     var dx = e.clientX - last.x, dy = e.clientY - last.y;
     last.d += Math.hypot(dx, dy); last.x = e.clientX; last.y = e.clientY;
-    while (last.d > 22) { last.d -= 22; spawn(e.clientX + (Math.random() - .5) * 10, e.clientY + (Math.random() - .5) * 10, dx, dy); }
+    while (last.d > 30) { last.d -= 30; spawn(e.clientX + (Math.random() - .5) * 16, e.clientY + (Math.random() - .5) * 16, dx, dy); }
   }, { passive: true });
 })();

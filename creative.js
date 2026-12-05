@@ -350,6 +350,7 @@
     // The panel as a crammed info-poster: a "processed on" stamp, sentences in loud colours,
     // "pic." numbers on the round cutouts, glowing hearts, and lines joining it all up.
     var niche = doc.querySelector('.niche');
+    var nh = niche && niche.querySelector('h1'); if (nh) nh.setAttribute('data-text', nh.textContent.trim());
     if (niche && !niche.querySelector('.p-stamp')) {
       var d = new Date(document.lastModified || Date.now());
       niche.insertBefore(el('div', 'p-stamp', 'PROCESSED ON<br>' + (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear()), niche.firstChild);

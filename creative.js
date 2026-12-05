@@ -530,3 +530,47 @@
     else dissolve(false, wipe === 'in' ? '#2338ff' : '#ffffff', 650, function () { busy = false; });
   }
 })();
+
+// Creative side only: a trail of soap bubbles drifting off the cursor. Each one floats up,
+// wobbles side to side, swells a little, and pops. Mouse/trackpad only; off for reduced motion.
+(function () {
+  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var html = document.documentElement, layer = null, bubbles = [], last = null, raf = null, MAX = 40;
+  function ensureLayer() {
+    if (!layer) { layer = document.createElement('div'); layer.className = 'bubble-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); }
+  }
+  function spawn(x, y, vx, vy) {
+    ensureLayer();
+    if (bubbles.length >= MAX) { var old = bubbles.shift(); old.el.remove(); }
+    var size = 14 + Math.random() * Math.random() * 46;
+    var el = document.createElement('span'); el.className = 'bubble';
+    el.style.width = el.style.height = size + 'px';
+    el.style.setProperty('--hue', Math.round(Math.random() * 360) + 'deg');
+    layer.appendChild(el);
+    bubbles.push({ el: el, x: x, y: y, vx: vx * .12 + (Math.random() - .5) * .6, vy: vy * .12 - .3 - Math.random() * .5,
+      size: size, age: 0, life: 110 + Math.random() * 120, ph: Math.random() * 6.28, wob: .4 + Math.random() * .9 });
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick() {
+    raf = null;
+    for (var i = bubbles.length - 1; i >= 0; i--) {
+      var b = bubbles[i]; b.age++;
+      b.vx *= .97; b.vy = b.vy * .985 - .012;
+      b.x += b.vx + Math.sin(b.age * .05 + b.ph) * b.wob * .5; b.y += b.vy;
+      var t = b.age / b.life, s = .6 + Math.min(1, t * 4) * .4, sq = 1 + Math.sin(b.age * .09 + b.ph) * .05;
+      var pop = t > .94 ? 1 + (t - .94) * 8 : 1, op = t > .94 ? Math.max(0, 1 - (t - .94) * 16) : Math.min(1, t * 8);
+      b.el.style.transform = 'translate(' + (b.x - b.size / 2) + 'px,' + (b.y - b.size / 2) + 'px) scale(' + (s * pop * sq) + ',' + (s * pop / sq) + ')';
+      b.el.style.opacity = op;
+      if (t >= 1) { b.el.remove(); bubbles.splice(i, 1); }
+    }
+    if (bubbles.length) raf = requestAnimationFrame(tick);
+  }
+  document.addEventListener('pointermove', function (e) {
+    if (!html.classList.contains('creative') || e.pointerType !== 'mouse') { last = null; return; }
+    if (!last) { last = { x: e.clientX, y: e.clientY, d: 0 }; return; }
+    var dx = e.clientX - last.x, dy = e.clientY - last.y;
+    last.d += Math.hypot(dx, dy); last.x = e.clientX; last.y = e.clientY;
+    while (last.d > 22) { last.d -= 22; spawn(e.clientX + (Math.random() - .5) * 10, e.clientY + (Math.random() - .5) * 10, dx, dy); }
+  }, { passive: true });
+})();

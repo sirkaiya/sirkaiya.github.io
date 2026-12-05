@@ -530,6 +530,37 @@
     if (wipe === 'in' && window.omLoader) window.omLoader(2200, null, function () { busy = false; }, true);
     else dissolve(false, wipe === 'in' ? '#2338ff' : '#ffffff', 650, function () { busy = false; });
   }
+
+  // Way in #3: stay a while. After 5 minutes on the professional side (counted across pages, and only
+  // while the tab is actually showing), a note types itself out and then the site lets you in.
+  // Once per visit; switching sides by hand counts too, so it never ambushes someone who already knows.
+  var AUTO_MS = window.KAIYA_AUTO_MS || 5 * 60 * 1000;
+  function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  if (html.classList.contains('creative')) ss('kaiya-auto', 'done');
+  document.querySelectorAll('.egg').forEach(function (b) { b.addEventListener('click', function () { ss('kaiya-auto', 'done'); }); });
+  var autoTimer = setInterval(function () {
+    if (ss('kaiya-auto') === 'done') { clearInterval(autoTimer); return; }
+    if (html.classList.contains('creative') || document.visibilityState !== 'visible' || busy) return;
+    var t = (+ss('kaiya-auto-ms') || 0) + 1000; ss('kaiya-auto-ms', String(t));
+    if (t >= AUTO_MS) { clearInterval(autoTimer); ss('kaiya-auto', 'done'); autoReveal(); }
+  }, 1000);
+  function autoReveal() {
+    var LINES = ["since you've been acquainted with me for some time now,", "i think you're ready to meet the other side of me."];
+    var box = el('div', 'auto-note'); box.setAttribute('role', 'status');
+    var p = el('p', 'auto-text'), stay = el('button', 'auto-stay', 'or stay here');
+    box.appendChild(p); box.appendChild(stay); document.body.appendChild(box);
+    var cancelled = false;
+    stay.addEventListener('click', function () { cancelled = true; box.classList.remove('on'); setTimeout(function () { box.remove(); }, 400); });
+    requestAnimationFrame(function () { box.classList.add('on'); });
+    var full = LINES.join('\n'), i = still ? full.length : 0;
+    function go() { if (!cancelled) { flip(true); setTimeout(function () { box.remove(); }, 1500); } }
+    (function type() {
+      if (cancelled) return;
+      p.textContent = full.slice(0, i);
+      if (i < full.length) { var ch = full[i++]; setTimeout(type, ch === ',' || ch === '\n' ? 420 : 45 + Math.random() * 40); }
+      else { box.classList.add('done'); setTimeout(go, 2400); }
+    })();
+  }
 })();
 
 // Creative side only: a trail of soap bubbles drifting lazily off the cursor, drawn to look like

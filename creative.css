@@ -427,3 +427,11 @@ html.creative { overflow-x: clip; }
    panel's glow and top blossoms aren't clipped by the body's overflow clip. */
 .creative body { display: flow-root; }
 .creative .niche .window img { image-rendering: pixelated; }
+
+/* No circle cutouts: the work list is just the captions, no pictures, lines or hearts. */
+.creative .niche ul.cards .window, .creative .niche .p-lines, .creative .niche .p-heart { display: none !important; }
+.creative .niche ul.cards { display: block; padding: 0; margin: 0 0 1em; }
+.creative .niche ul.cards li { display: block; text-align: left; margin: 0 0 .4em; padding: 0; width: auto; max-width: none; }
+.creative .niche ul.cards { padding-top: 0 !important; margin-top: 0 !important; min-height: 0 !important; }
+.creative .niche ul.cards li { font-size: 1rem; line-height: 1.5; }
+.creative .niche ul.cards li { margin: 0 0 .4em !important; }

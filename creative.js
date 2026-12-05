@@ -367,7 +367,7 @@
           n.parentNode.replaceChild(frag, n);
         });
       });
-      niche.querySelectorAll('h2').forEach(function (h2) { h2.setAttribute('data-eq', /work/i.test(h2.textContent) ? '= SEE PICS.' : '= READ BELOW'); });
+      niche.querySelectorAll('h2').forEach(function (h2) { h2.setAttribute('data-eq', /work/i.test(h2.textContent) ? '= SEE BELOW' : '= READ BELOW'); });
       var PICS = [811, 682, 286, 514, 796, 1243];
       niche.querySelectorAll('ul.cards li').forEach(function (li, k) {
         var w = li.querySelector('.window');

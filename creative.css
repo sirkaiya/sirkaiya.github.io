@@ -486,3 +486,15 @@ html.creative { overflow-x: clip; }
 /* Creative side keeps the year inline at the start of each row. */
 .creative .doc li.dated { padding-left: 0; margin-left: 0; }
 .creative .doc li > .yr { position: static; width: auto; color: inherit; }
+
+/* Bubbles: no glow halo, they are just clear film. */
+.bubble { filter: none; }
+
+/* The name as a photographed neon sign: no board, no outline. Pale glass tubes with a hot white core,
+   a tight bright bloom, a wide soft halo, and the faint shadow the tubes throw on the wall behind. */
+.creative .niche h1::before { content: none !important; }
+.creative .niche h1 { -webkit-text-stroke: 0 !important; color: #f4fffb; font-weight: 400;
+  text-shadow:
+    0 0 1px #fff, 0 0 2px #f0fffa, 0 0 4px #b8fff0, 0 0 7px #5dffe0, 0 0 12px #1cf5cc,
+    0 0 20px rgba(0, 235, 200, .9), 0 0 34px rgba(0, 220, 190, .75), 0 0 56px rgba(0, 200, 180, .55), 0 0 90px rgba(0, 190, 170, .4),
+    3px 12px 10px rgba(0, 60, 50, .28); }

@@ -565,35 +565,61 @@
 
   // A few bubble pictures, drawn once on canvas and reused.
   function drawSprite(seed) {
-    var N = 160, c = document.createElement('canvas'); c.width = c.height = N;
-    var g = c.getContext('2d'), R = N * .4, cx = N / 2, cy = N / 2, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-    // body: hazy lilac-blue film, a little brighter at the edge
-    var body = g.createRadialGradient(cx - R * .2, cy - R * .25, R * .1, cx, cy, R);
-    body.addColorStop(0, 'rgba(200,190,255,.05)'); body.addColorStop(.7, 'rgba(150,140,255,.12)'); body.addColorStop(1, 'rgba(210,180,255,.32)');
-    g.fillStyle = body; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
-    // swirly colour in the film
-    for (var k = 0; k < 3; k++) {
-      var a = rnd() * 6.28, sw = g.createRadialGradient(cx + Math.cos(a) * R * .45, cy + Math.sin(a) * R * .45, 0, cx + Math.cos(a) * R * .45, cy + Math.sin(a) * R * .45, R * .6);
-      sw.addColorStop(0, ['rgba(255,120,220,.16)', 'rgba(120,255,200,.12)', 'rgba(255,210,90,.14)'][k]); sw.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = sw; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
-    }
-    // rainbow rim, thin, with uneven strength around the circle
-    var off = rnd() * 6.28, cols = ['255,70,200', '255,200,60', '90,255,170', '60,190,255', '120,90,255', '255,70,200'];
-    var rim = g.createConicGradient ? g.createConicGradient(off, cx, cy) : null;
-    if (rim) cols.forEach(function (col, i) { rim.addColorStop(i / (cols.length - 1), 'rgba(' + col + ',' + (.55 + .4 * Math.abs(Math.sin(i * 1.7 + off))) + ')'); });
-    g.lineWidth = N * .03; g.strokeStyle = rim || 'rgba(255,120,220,.8)';
-    g.shadowColor = 'rgba(255,255,255,.6)'; g.shadowBlur = N * .03;
-    g.beginPath(); g.arc(cx, cy, R - N * .015, 0, 7); g.stroke();
-    g.lineWidth = N * .012; g.globalAlpha = .5; g.beginPath(); g.arc(cx, cy, R - N * .05, 0, 7); g.stroke(); g.globalAlpha = 1;
-    // bokeh glints: little blazing dots hugging the rim, clustered top-left and bottom-right like sun in a window
-    var gl = ['255,255,240', '255,225,120', '255,150,230', '150,240,255', '255,255,255'];
-    for (var j = 0; j < 7; j++) {
-      var base = j < 4 ? -2.3 : .85, ang = base + (rnd() - .5) * 1.1, rr = R * (.8 + rnd() * .14), sz = N * (.012 + rnd() * .025);
-      var x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr, col = gl[(rnd() * gl.length) | 0];
-      var hg = g.createRadialGradient(x, y, 0, x, y, sz * 3.2);
-      hg.addColorStop(0, 'rgba(255,255,255,1)'); hg.addColorStop(.3, 'rgba(' + col + ',.95)'); hg.addColorStop(1, 'rgba(' + col + ',0)');
-      g.shadowBlur = 0; g.fillStyle = hg; g.beginPath(); g.arc(x, y, sz * 3.2, 0, 7); g.fill();
-    }
+    // A real soap bubble is almost all clear: the colour is thin-film interference that pools toward the
+    // rim, a bright Fresnel edge, and soft reflections of a window (big curved one top-left, small dim one
+    // bottom-right). Everything is soft gradients; nothing is outlined.
+    var N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+    var g = c.getContext('2d'), R = N * .47, cx = N / 2, cy = N / 2;
+    var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    function layer(fn) { var l = document.createElement('canvas'); l.width = l.height = N; fn(l.getContext('2d')); return l; }
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+    // faint body haze
+    var body = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+    body.addColorStop(0, 'rgba(255,255,255,.015)'); body.addColorStop(.75, 'rgba(235,240,255,.05)'); body.addColorStop(1, 'rgba(255,255,255,.14)');
+    g.fillStyle = body; g.fillRect(0, 0, N, N);
+    // thin-film colour: a smooth rainbow swirl, masked so it lives mostly near the rim
+    var film = layer(function (f) {
+      var off = rnd() * 6.28, hues = ['255,60,190', '255,210,80', '80,255,150', '60,200,255', '150,90,255', '255,90,200', '255,230,120', '90,255,200', '255,60,190'];
+      var cg = f.createConicGradient ? f.createConicGradient(off, cx + (rnd() - .5) * R * .3, cy + (rnd() - .5) * R * .3) : null;
+      if (cg) { hues.forEach(function (h, i) { cg.addColorStop(i / (hues.length - 1), 'rgba(' + h + ',1)'); }); f.fillStyle = cg; }
+      else f.fillStyle = 'rgba(200,120,255,1)';
+      f.fillRect(0, 0, N, N);
+      // swirls: soft blobs of a second colour drifting through the film
+      for (var k = 0; k < 4; k++) {
+        var ang = rnd() * 6.28, d = R * (.55 + rnd() * .35), x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d, s = R * (.25 + rnd() * .3);
+        var sw = f.createRadialGradient(x, y, 0, x, y, s);
+        sw.addColorStop(0, 'rgba(' + hues[(rnd() * 8) | 0] + ',.9)'); sw.addColorStop(1, 'rgba(0,0,0,0)');
+        f.fillStyle = sw; f.fillRect(0, 0, N, N);
+      }
+      f.globalCompositeOperation = 'destination-in';
+      var m = f.createRadialGradient(cx, cy, 0, cx, cy, R);
+      m.addColorStop(0, 'rgba(0,0,0,.02)'); m.addColorStop(.55, 'rgba(0,0,0,.06)'); m.addColorStop(.8, 'rgba(0,0,0,.22)');
+      m.addColorStop(.93, 'rgba(0,0,0,.5)'); m.addColorStop(.985, 'rgba(0,0,0,.62)'); m.addColorStop(1, 'rgba(0,0,0,.2)');
+      f.fillStyle = m; f.fillRect(0, 0, N, N);
+    });
+    g.drawImage(film, 0, 0);
+    // Fresnel edge: a soft bright line just inside the rim, strongest top and bottom
+    var edge = g.createRadialGradient(cx, cy, R * .9, cx, cy, R);
+    edge.addColorStop(0, 'rgba(255,255,255,0)'); edge.addColorStop(.75, 'rgba(255,255,255,.22)'); edge.addColorStop(.95, 'rgba(255,255,255,.5)'); edge.addColorStop(1, 'rgba(255,255,255,.1)');
+    g.fillStyle = edge; g.fillRect(0, 0, N, N);
+    // window reflection, top-left: a curved soft pane following the sphere
+    g.save();
+    g.translate(cx - R * .38, cy - R * .42); g.rotate(-.7);
+    var w = g.createLinearGradient(0, -R * .2, 0, R * .2);
+    w.addColorStop(0, 'rgba(255,255,255,0)'); w.addColorStop(.35, 'rgba(255,255,255,.75)'); w.addColorStop(.65, 'rgba(255,255,255,.55)'); w.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = w; g.beginPath(); g.ellipse(0, 0, R * .32, R * .13, 0, 0, 7); g.fill();
+    g.restore();
+    // a crisp sun glint inside the window
+    var sx = cx - R * .45, sy = cy - R * .5, sg = g.createRadialGradient(sx, sy, 0, sx, sy, R * .12);
+    sg.addColorStop(0, 'rgba(255,255,255,1)'); sg.addColorStop(.25, 'rgba(255,255,250,.85)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sg; g.fillRect(0, 0, N, N);
+    // the dim second reflection, bottom-right
+    g.save(); g.translate(cx + R * .5, cy + R * .52); g.rotate(-.7);
+    var w2 = g.createRadialGradient(0, 0, 0, 0, 0, R * .18);
+    w2.addColorStop(0, 'rgba(255,255,255,.45)'); w2.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = w2; g.beginPath(); g.ellipse(0, 0, R * .2, R * .08, 0, 0, 7); g.fill();
+    g.restore();
+    g.restore();
     return c.toDataURL();
   }
   function ensureLayer() {

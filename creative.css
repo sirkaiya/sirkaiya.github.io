@@ -482,3 +482,7 @@ html.creative { overflow-x: clip; }
 @keyframes auto-caret { 50% { opacity: 0; } }
 .auto-stay { font: 13px/1.5 inherit; font-family: inherit; color: #6b6b6b; background: none; border: 0; padding: 2px 4px; cursor: pointer;
   text-decoration: underline; text-underline-offset: 3px; }
+
+/* Creative side keeps the year inline at the start of each row. */
+.creative .doc li:has(> .yr) { padding-left: 0; margin-left: 0; }
+.creative .doc li > .yr { position: static; width: auto; color: inherit; }

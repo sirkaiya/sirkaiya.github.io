@@ -3,7 +3,7 @@
 //   creative: a handmade shrine to ordinary things. Electric-blue painted ground, silver rays,
 //   a lace doily halo holding an early-3D render of a teacup, cut-out paper flowers, and the
 //   work shown as hot-pink print cards. Every image gets pushed to oversaturated, posterized colour.
-// Ways in: click the tiny grey =^.^= in the footer, or type "house" anywhere on the page.
+// Ways in: click the tiny grey =^.^= in the footer, or stay on the professional side for 5 minutes.
 // The chosen side is remembered (localStorage) so it follows you onto the blog pages.
 // All drawings below are original SVG, and the 3D is a tiny hand-written renderer (no libraries).
 (function () {
@@ -505,14 +505,6 @@
   document.querySelectorAll('.egg').forEach(function (b) {
     b.addEventListener('click', function (e) { e.stopPropagation(); flip(!html.classList.contains('creative')); });
   });
-  // Way in #2: type "house".
-  var typed = '';
-  document.addEventListener('keydown', function (e) {
-    if (e.key.length !== 1 || /input|textarea/i.test(e.target.tagName)) return;
-    typed = (typed + e.key.toLowerCase()).slice(-5);
-    if (typed === 'house') { typed = ''; flip(!html.classList.contains('creative')); }
-  });
-
   // Coming back to a page while already on the creative side.
   if (html.classList.contains('creative')) {
     apply(true);
@@ -531,7 +523,7 @@
     else dissolve(false, wipe === 'in' ? '#2338ff' : '#ffffff', 650, function () { busy = false; });
   }
 
-  // Way in #3: stay a while. After 5 minutes on the professional side (counted across pages, and only
+  // Way in #2: stay a while. After 5 minutes on the professional side (counted across pages, and only
   // while the tab is actually showing), a note types itself out and then the site lets you in.
   // Once per visit; switching sides by hand counts too, so it never ambushes someone who already knows.
   var AUTO_MS = window.KAIYA_AUTO_MS || 5 * 60 * 1000;
@@ -545,7 +537,7 @@
     if (t >= AUTO_MS) { clearInterval(autoTimer); ss('kaiya-auto', 'done'); autoReveal(); }
   }, 1000);
   function autoReveal() {
-    var LINES = ["since you've been acquainted with me for some time now,", "i think you're ready to meet the other side of me."];
+    var LINES = ["since you've been acquainted with me for some time now,", "i'd love to show you some personality."];
     var box = el('div', 'auto-note'); box.setAttribute('role', 'status');
     var p = el('p', 'auto-text'), stay = el('button', 'auto-stay', 'or stay here');
     box.appendChild(p); box.appendChild(stay); document.body.appendChild(box);

@@ -40,7 +40,7 @@ hr { border: 0; border-top: 1px solid var(--ink); margin: 2em 0; }
 /* Footer, with the Easter egg: a tiny grey cat that does nothing obvious. */
 .foot { max-width: 40em; padding: 0 16px 40px; color: var(--quiet); font: 13px/1.5 var(--comic); }
 .egg {
-  font: inherit; color: #c8c8c8; background: none; border: 0; padding: 0 2px;
+  font: inherit; color: #9a9a9a; background: none; border: 0; padding: 0 2px;
   cursor: default; letter-spacing: -1px;
 }
 .egg:hover, .egg:focus-visible { color: var(--quiet); }

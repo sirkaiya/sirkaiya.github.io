@@ -46,5 +46,5 @@ hr { border: 0; border-top: 1px solid var(--ink); margin: 2em 0; }
 .egg:hover, .egg:focus-visible { color: var(--quiet); }
 
 /* Work and writing: the year (or date) hangs in the left margin and the titles line up beside it. */
-.doc li:has(> .yr) { list-style: none; position: relative; padding-left: 3.6em; margin-left: -1.5em; }
+.doc li.dated { list-style: none; position: relative; padding-left: 3.6em; margin-left: -1.5em; }
 .doc li > .yr { position: absolute; left: 0; top: 0; width: 3.2em; color: var(--quiet); font-variant-numeric: tabular-nums; }

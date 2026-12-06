@@ -484,5 +484,5 @@ html.creative { overflow-x: clip; }
   text-decoration: underline; text-underline-offset: 3px; }
 
 /* Creative side keeps the year inline at the start of each row. */
-.creative .doc li:has(> .yr) { padding-left: 0; margin-left: 0; }
+.creative .doc li.dated { padding-left: 0; margin-left: 0; }
 .creative .doc li > .yr { position: static; width: auto; color: inherit; }

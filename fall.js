@@ -16,7 +16,7 @@
   function splitWords(root) {
     // Turn list bullets into real characters so they can fall too.
     root.querySelectorAll('ul').forEach(function (ul) { ul.style.listStyle = 'none'; });
-    root.querySelectorAll('li').forEach(function (li) {
+    root.querySelectorAll('li:not(.dated)').forEach(function (li) {
       li.insertBefore(document.createTextNode('• '), li.firstChild);
     });
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

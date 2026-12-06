@@ -498,3 +498,14 @@ html.creative { overflow-x: clip; }
     0 0 1px #fff, 0 0 2px #f0fffa, 0 0 4px #b8fff0, 0 0 7px #5dffe0, 0 0 12px #1cf5cc,
     0 0 20px rgba(0, 235, 200, .9), 0 0 34px rgba(0, 220, 190, .75), 0 0 56px rgba(0, 200, 180, .55), 0 0 90px rgba(0, 190, 170, .4),
     3px 12px 10px rgba(0, 60, 50, .28); }
+
+/* Corner flowers: glittery pixel water lilies, each turned a little differently. */
+.creative .h-corner { width: 104px; filter: drop-shadow(1px 3px 0 rgba(60, 0, 40, .3)); }
+.creative .h-corner img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.creative .h-corner.tl { left: -40px; top: -34px; transform: rotate(-14deg); }
+.creative .h-corner.tr { right: -40px; top: -34px; transform: rotate(12deg); }
+.creative .h-corner.bl { left: -40px; bottom: -26px; transform: rotate(8deg); }
+.creative .h-corner.br { right: -40px; bottom: -26px; transform: rotate(-10deg); }
+.h-offering img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+@media (max-width: 600px) { .creative .h-corner { width: 72px; } .creative .h-corner.tl, .creative .h-corner.bl { left: -22px; } .creative .h-corner.tr, .creative .h-corner.br { right: -22px; } }
+.creative .h-corner { width: 120px; } @media (max-width: 600px) { .creative .h-corner { width: 76px; } }

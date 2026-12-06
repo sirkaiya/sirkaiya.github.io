@@ -135,6 +135,71 @@
   var LILAC = svg('0 0 60 60', petals(5, 30, 30, 7, 15, 13, '#b89cff', '#4b2a9c') +
     petals(5, 30, 30, 1, 9, 13, '#6a3fd0', 'none') + '<circle cx="30" cy="30" r="4" fill="#fff3a8" stroke="#4b2a9c"/>');
   // Ruffled orange blossom on leaves, for card corners.
+  // A pink water lily, like a glittery early-web clip-art GIF: petals laid out in 3D rings, seen from a
+  // little above, drawn small, blown up with hard pixels, and sprinkled with glitter. Each seed turns the
+  // flower and shifts its petals, so every copy is the same lily but never identical.
+  function lotusPic(seed) {
+    var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var W = 96, H = 84, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d'), cx = W / 2, cy = H * .56, S = W * .46;
+    var spin = rnd() * 6.28, view = .34 + rnd() * .14, sv = Math.sin(view), cv = Math.cos(view);
+    function P(x, y, z) { return [cx + x * S, cy + (y * sv - z * cv) * S]; }
+    var rings = [
+      { n: 9, L: 1, e: .12, w: .36, base: '#b3236e', tip: '#dfe8cf', mid: '#d888c4' },
+      { n: 8, L: .86, e: .45, w: .34, base: '#a80f55', tip: '#f2b6e2', mid: '#d64a9c' },
+      { n: 8, L: .8, e: 1.0, w: .3, base: '#9c0a4c', tip: '#f6c6ea', mid: '#e0559f' },
+      { n: 6, L: .62, e: 1.25, w: .26, base: '#8f0844', tip: '#ffd0ef', mid: '#e86aac' }
+    ];
+    var petals = [];
+    rings.forEach(function (r, ri) {
+      var off = spin + ri * Math.PI / r.n + (rnd() - .5) * .3;
+      for (var k = 0; k < r.n; k++) {
+        var a = off + k / r.n * 6.283 + (rnd() - .5) * .35, L = r.L * (.88 + rnd() * .2), e = r.e + (rnd() - .5) * .25;
+        var tx = Math.cos(a) * L * Math.cos(e), ty = Math.sin(a) * L * Math.cos(e), tz = L * Math.sin(e);
+        petals.push({ r: r, ri: ri, a: a, tip: [tx, ty, tz], depth: ty * .5 + (ri === 3 ? .05 : 0) - ri * .02 });
+      }
+    });
+    petals.sort(function (p, q) { return p.depth - q.depth; });
+    function drawPetal(p) {
+      var b = P(0, 0, .05), t = P(p.tip[0], p.tip[1], p.tip[2]);
+      var px = -Math.sin(p.a), py = Math.cos(p.a) * sv, w = p.r.w * S * (.9 + rnd() * .25);
+      var mx = (b[0] + t[0]) / 2, my = (b[1] + t[1]) / 2;
+      var gr = g.createLinearGradient(b[0], b[1], t[0], t[1]);
+      var back = p.tip[1] < 0;
+      gr.addColorStop(0, p.r.base); gr.addColorStop(.55, p.r.mid); gr.addColorStop(1, p.r.tip);
+      g.fillStyle = gr; g.beginPath(); g.moveTo(b[0], b[1]);
+      g.quadraticCurveTo(mx + px * w * 1.3, my + py * w * 1.3, t[0], t[1]);
+      g.quadraticCurveTo(mx - px * w * 1.3, my - py * w * 1.3, b[0], b[1]); g.fill();
+      if (back) { g.fillStyle = 'rgba(70,0,40,.18)'; g.fill(); }
+      // a pale streak down one side, like light on a cupped petal
+      g.strokeStyle = 'rgba(255,225,245,.55)'; g.lineWidth = 1; g.beginPath();
+      g.moveTo(mx * .6 + b[0] * .4 + px * w * .4, my * .6 + b[1] * .4 + py * w * .4); g.lineTo(t[0] * .8 + b[0] * .2 + px * w * .2, t[1] * .8 + b[1] * .2 + py * w * .2); g.stroke();
+    }
+    var front = petals.filter(function (p) { return p.ri >= 2 && p.tip[1] > .1; });
+    petals.forEach(function (p) { if (front.indexOf(p) < 0) drawPetal(p); });
+    // the gold stamens
+    for (var s = 0; s < 30; s++) {
+      var a = rnd() * 6.28, rr = .06 + rnd() * .2, h = .26 + rnd() * .22;
+      var b = P(Math.cos(a) * rr * .4, Math.sin(a) * rr * .4, .1), t = P(Math.cos(a) * rr, Math.sin(a) * rr, h + .1);
+      g.strokeStyle = rnd() < .5 ? '#ffc21a' : '#f5a300'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(b[0], b[1]);
+      g.quadraticCurveTo((b[0] + t[0]) / 2 + (rnd() - .5) * 3, t[1] + 1, t[0], t[1]); g.stroke();
+      g.fillStyle = '#ffe56a'; g.fillRect(t[0] - .6, t[1] - .6, 1.4, 1.4);
+    }
+    front.forEach(drawPetal);
+    // hard GIF edges, then glitter
+    var img = g.getImageData(0, 0, W, H), d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
+      d[i + 3] = 255;
+      var r0 = rnd();
+      if (r0 < .05) { d[i] = Math.min(255, d[i] + 90); d[i + 1] = Math.min(255, d[i + 1] + 90); d[i + 2] = Math.min(255, d[i + 2] + 90); }
+      else if (r0 < .075) { d[i] = d[i + 1] = d[i + 2] = 255; }
+    }
+    g.putImageData(img, 0, 0);
+    var big = document.createElement('canvas'); big.width = W * 3; big.height = H * 3;
+    var bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, W * 3, H * 3);
+    return '<img alt="" src="' + big.toDataURL() + '">';
+  }
   var BLOSSOM = svg('0 0 80 80',
     '<path d="M40 44 Q14 56 6 40 Q22 30 40 44Z" fill="#2fa84a" stroke="#0f4f22" stroke-width="2"/>' +
     '<path d="M40 44 Q66 60 76 42 Q58 32 40 44Z" fill="#3dc45a" stroke="#0f4f22" stroke-width="2"/>' +
@@ -325,7 +390,7 @@
       var niche = el('div', 'niche');
       while (doc.firstChild) niche.appendChild(doc.firstChild);
       doc.appendChild(niche);
-      ['tl', 'tr', 'bl', 'br'].forEach(function (k) { doc.appendChild(el('span', 'h-corner ' + k, BLOSSOM)); });
+      ['tl', 'tr', 'bl', 'br'].forEach(function (k, i) { doc.appendChild(el('span', 'h-corner ' + k, lotusPic(1031 + i * 7717))); });
     }
     // Each project gets an oval window: their own photo if there is one, otherwise a rendered everyday object.
     doc.querySelectorAll('h2').forEach(function (h2) {
@@ -425,7 +490,7 @@
     document.addEventListener('click', function (e) {
       if (!html.classList.contains('creative')) return;
       if (e.target.closest('.doc, a, button, .h-btns, .foot')) return;
-      var s = el('span', 'h-offering', pick([LILAC, BLOSSOM, HEART]));
+      var s = el('span', 'h-offering', pick([lotusPic((Math.random() * 99999) | 0), lotusPic((Math.random() * 99999) | 0), HEART]));
       s.style.left = (e.clientX + scrollX) + 'px'; s.style.top = (e.clientY + scrollY) + 'px';
       s.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
       document.body.appendChild(s);

@@ -596,3 +596,20 @@ html.creative { overflow-x: clip; }
 /* lace.jpg is the lace mirrored into a seamless 2x2 tile; shown at half its pixels so it stays sharp on retina. */
 .creative .doc { background: #8a5cf0 url(images/lace.jpg) 0 0 / 410px auto repeat !important; box-shadow: 0 0 0 2px #ff2fa0, 0 0 14px 4px rgba(255, 47, 160, .8), 0 0 36px 8px rgba(255, 47, 160, .45), 8px 10px 0 4px rgba(8, 0, 60, .3); }
 @media (max-width: 600px) { .creative .doc { background-size: 300px auto !important; } }
+/* Once the words fall, the paper is gone: no folds or creases left floating over the lake. */
+.creative .doc.falling .niche::after, .creative .doc.falling .niche::before { content: none !important; }
+
+/* Dec 6, take 4: the paper is a lit height map (images/paper-*.png, mid-grey = flat), made from two
+   off-centre folds, broad handling waves, a mid-scale crumple and a few sharp crinkles. Overlay blend,
+   so it both darkens and lightens the yellow and whatever is printed on it. */
+.creative .niche::after {
+  background: url(images/paper-wide.png) 0 0 / 100% 100%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E") !important;
+  background-blend-mode: normal !important;
+  mix-blend-mode: overlay; opacity: .9;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 600px) {
+  .creative .niche::after { background-image: url(images/paper-tall.png), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E") !important; }
+}
+.creative .niche::after { mix-blend-mode: hard-light; opacity: .5; }
+.creative .niche::after { opacity: .44; }

@@ -50,6 +50,13 @@
       return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
     });
 
+    // Words are placed relative to the page, so nothing between them and the page may be a positioning
+    // container (a relative list row or heading would shift its words a second time).
+    [doc].concat(Array.prototype.slice.call(doc.querySelectorAll('*'))).forEach(function (el) {
+      if (el.classList.contains('w')) return;
+      if (getComputedStyle(el).position !== 'static') el.style.position = 'static';
+    });
+
     var engine = M.Engine.create();
     engine.gravity.scale = 0.00035; // slower than real life, so you can watch it
 

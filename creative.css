@@ -571,3 +571,28 @@ html.creative { overflow-x: clip; }
 @media (max-width: 600px) { .creative .doc { padding: 22px; } }
 .creative .doc { background-size: cover !important; background-repeat: no-repeat !important; }
 .creative .niche::after { opacity: .56; }
+
+/* Dec 6, take 3: real folded paper, not an all-over crumple. Folds sit off-centre (55.6% across,
+   52.8% down, matching images/creases.svg), each panel tilts to the light a little differently,
+   a gentle large-scale undulation, and only a few crinkles where paper actually crinkles. */
+.creative .niche::before { content: none; }
+.creative .niche::after {
+  background:
+    url(images/creases.svg) 0 0 / 100% 100% no-repeat,
+    linear-gradient(90deg, transparent 50%, rgba(110, 70, 0, .1) 55.4%, transparent 55.7%, rgba(255, 255, 235, .25) 56%, transparent 62%),
+    linear-gradient(180deg, transparent 47%, rgba(110, 70, 0, .1) 52.6%, transparent 52.9%, rgba(255, 255, 235, .22) 53.2%, transparent 59%),
+    linear-gradient(120deg, rgba(110, 70, 0, .1), transparent 70%) 0 0 / 55.6% 52.8% no-repeat,
+    linear-gradient(240deg, rgba(255, 255, 235, .2), transparent 65%) 100% 0 / 44.4% 52.8% no-repeat,
+    linear-gradient(60deg, rgba(255, 255, 235, .14), transparent 65%) 0 100% / 55.6% 47.2% no-repeat,
+    linear-gradient(300deg, rgba(110, 70, 0, .13), transparent 70%) 100% 100% / 44.4% 47.2% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .004' numOctaves='2' seed='5'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='3'%3E%3CfeDistantLight azimuth='225' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='900' height='900' filter='url(%23c)'/%3E%3C/svg%3E") 0 0 / 900px 900px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 0 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-blend-mode: normal;
+  opacity: .85;
+}
+/* The lace at (close to) its own size, so every thread stays sharp: no stretching. */
+.creative .doc { background: #8a5cf0 url(images/lace.jpg) center top / 300px auto repeat-x !important; }
+@media (max-width: 600px) { .creative .doc { background-size: 260px auto !important; } }
+/* lace.jpg is the lace mirrored into a seamless 2x2 tile; shown at half its pixels so it stays sharp on retina. */
+.creative .doc { background: #8a5cf0 url(images/lace.jpg) 0 0 / 410px auto repeat !important; box-shadow: 0 0 0 2px #ff2fa0, 0 0 14px 4px rgba(255, 47, 160, .8), 0 0 36px 8px rgba(255, 47, 160, .45), 8px 10px 0 4px rgba(8, 0, 60, .3); }
+@media (max-width: 600px) { .creative .doc { background-size: 300px auto !important; } }

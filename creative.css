@@ -632,3 +632,6 @@ html.creative { overflow-x: clip; }
 .creative .doc.falling .paper-sheet { display: none; }
 .creative .niche { box-shadow: none !important; outline: 0 !important; }
 .creative .paper-sheet { filter: drop-shadow(0 1px 1px rgba(40, 10, 40, .5)) drop-shadow(3px 6px 6px rgba(40, 10, 50, .42)) drop-shadow(6px 14px 18px rgba(30, 0, 50, .28)); }
+/* Straight, untorn edges: same paper and shadow, no tear, no white fibre rim. */
+.creative .paper-sheet::before { content: none !important; }
+.creative .paper-sheet::after { clip-path: none !important; }

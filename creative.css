@@ -613,3 +613,23 @@ html.creative { overflow-x: clip; }
 }
 .creative .niche::after { mix-blend-mode: hard-light; opacity: .5; }
 .creative .niche::after { opacity: .44; }
+
+/* Dec 10: the panel is Kaiya's own photo of a folded cloud poster, no drawn paper texture. */
+.creative .niche { background: #3f7fc8 url(images/clouds.jpg) center / cover no-repeat !important; }
+.creative .niche::after, .creative .niche::before { content: none !important; }
+.creative .niche { background-blend-mode: normal !important; filter: none !important; }
+
+/* Text on the sky: the same loud mix, in colours that hold up on blue and on white cloud, each with a
+   hard navy drop so it stays readable wherever a cloud passes behind it. */
+.creative .niche, .creative .niche h2, .creative .niche li, .creative .niche p, .creative .niche .p-stamp { color: #fff !important; }
+.creative .niche * { text-shadow: 1.5px 1.5px 0 #0c1f5c, 0 0 6px rgba(8, 20, 70, .55); }
+.creative .niche .p-blue { color: #fff !important; }
+.creative .niche .p-red, .creative .niche .p-magenta { color: #ff8ad8 !important; }
+.creative .niche .p-green { color: #8dffc4 !important; }
+.creative .niche .p-black { color: #fff !important; }
+.creative .niche h2::after { color: #ffe14a !important; }
+.creative .niche li:nth-child(3n+1), .creative .niche li:nth-child(3n+1) .yr { color: #ff8ad8 !important; }
+.creative .niche li:nth-child(3n+2), .creative .niche li:nth-child(3n+2) .yr { color: #8dffc4 !important; }
+.creative .niche li:nth-child(3n+3), .creative .niche li:nth-child(3n+3) .yr { color: #ffe14a !important; }
+.creative .niche a { color: #fff !important; text-decoration-color: #ff3d9e !important; }
+.creative .niche h1, .creative .niche h1 .w { color: #ffe14a !important; text-shadow: 3px 3px 0 #ff3d9e, 5px 5px 0 #0c1f5c !important; }

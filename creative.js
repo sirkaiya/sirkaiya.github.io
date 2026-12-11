@@ -416,6 +416,7 @@
     // "pic." numbers on the round cutouts, glowing hearts, and lines joining it all up.
     var niche = doc.querySelector('.niche');
     if (niche && !niche.querySelector('.paper-sheet')) { var sheet = el('span', 'paper-sheet'); sheet.setAttribute('aria-hidden', 'true'); niche.insertBefore(sheet, niche.firstChild); }
+    if (niche && !niche.querySelector('.paper-fan')) { ['a', 'b'].forEach(function (k) { var f = el('span', 'paper-fan ' + k); f.setAttribute('aria-hidden', 'true'); niche.insertBefore(f, niche.firstChild); }); }
     var nh = niche && niche.querySelector('h1'); if (nh) nh.setAttribute('data-text', nh.textContent.trim());
     if (niche && !niche.querySelector('.p-stamp')) {
       var d = new Date(document.lastModified || Date.now());

@@ -639,3 +639,30 @@ html.creative { overflow-x: clip; }
 .creative .paper-sheet { filter: drop-shadow(1px 1px 0.5px rgba(30, 5, 35, .6)) drop-shadow(5px 7px 5px rgba(30, 5, 45, .5)) drop-shadow(10px 16px 18px rgba(20, 0, 40, .35)) !important; }
 .creative .paper-sheet::after { box-shadow: inset -7px -6px 10px -4px rgba(110, 70, 0, .32), inset 5px 5px 8px -5px rgba(255, 255, 230, .55); }
 .creative .niche { overflow: visible !important; }
+
+/* Dec 11: the refs' TREATMENT on Kaiya's own page, not their contents.
+   1. Printed-matter repetition (the fanned riso cards): two more prints of the same yellow sheet fanned out underneath. */
+.creative .paper-fan { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: #f2cf1a url(images/paper-yellow.jpg) center / cover no-repeat;
+  filter: brightness(.94) drop-shadow(2px 3px 2px rgba(30, 5, 40, .5)); }
+.creative .paper-fan.a { transform: rotate(-2.6deg) translate(-10px, 6px); }
+.creative .paper-fan.b { transform: rotate(1.9deg) translate(12px, 10px); filter: brightness(.9) hue-rotate(-8deg) drop-shadow(2px 3px 2px rgba(30, 5, 40, .5)); }
+.creative .doc.falling .paper-fan { display: none; }
+/* 2. Riso print: every line of text gets a slightly off-register second ink, and a halftone/grain
+      sheet sits over the whole print so ink and paper share the same texture. */
+.creative .niche p, .creative .niche li, .creative .niche h2, .creative .niche .p-stamp { text-shadow: 1.3px 1.1px 0 rgba(255, 61, 158, .55); }
+.creative .niche::after { content: "" !important; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(80, 40, 0, .5) 0 .6px, transparent 1px) 0 0 / 4px 4px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply; opacity: .22; }
+/* 3. Flash photo (the treats on purple): the whole print pushed a bit hotter, a flash hotspot on the
+      paper, and the sheet's shadow made crisper, like a close on-camera flash. */
+.creative .doc { filter: saturate(1.22) contrast(1.06); }
+.creative .paper-sheet::after { background-image: radial-gradient(ellipse 60% 45% at 28% 22%, rgba(255, 255, 235, .38), transparent 70%), url(images/paper-yellow.jpg) !important;
+  background-size: 100% 100%, cover !important; }
+.creative .paper-sheet { filter: drop-shadow(1px 1px 0 rgba(30, 5, 35, .7)) drop-shadow(5px 6px 2px rgba(30, 5, 45, .45)) drop-shadow(9px 14px 14px rgba(20, 0, 40, .25)) !important; }
+/* keep the lace crisp: the flash punch is on the paper and print only */
+.creative .doc { filter: none !important; }
+.creative .niche { filter: saturate(1.2) contrast(1.05); }
+.creative .doc.falling .niche { filter: none !important; }

@@ -200,41 +200,6 @@
     var bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, W * 3, H * 3);
     return '<img alt="" src="' + big.toDataURL() + '">';
   }
-
-  // Riso-style printed cards (hot pink frame, cream middle, a hollyhock stem, orange blooms in the
-  // corners), scattered on the lake and tucked behind the paper. Each seed shifts the blooms and the
-  // print registration a little, so no two cards match exactly.
-  function risoCard(seed) {
-    var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-    var mx = (rnd() - .5) * 2.4, my = (rnd() - .5) * 2.4;     // pink plate off-register
-    var stem = '', blooms = '', y;
-    var sway = (rnd() - .5) * 8;
-    stem = '<path d="M60 150 C ' + (60 + sway) + ' 120, ' + (60 - sway) + ' 80, ' + (60 + sway * .4) + ' 40" stroke="#2f8a3a" stroke-width="2.6" fill="none"/>';
-    for (y = 136; y > 42; y -= 11 + rnd() * 4) {
-      var t = (150 - y) / 110, x = 60 + sway * Math.sin(t * 3) * .6, r = 7.5 - t * 4 + rnd() * 1.2;
-      if (rnd() < .45) blooms += '<path d="M' + x + ' ' + y + ' q ' + (rnd() < .5 ? -12 : 12) + ' -3 ' + (rnd() < .5 ? -14 : 14) + ' 4" stroke="#2f8a3a" stroke-width="2" fill="#4fb14a"/>';
-      blooms += '<g transform="translate(' + (x + (rnd() - .5) * 6).toFixed(1) + ' ' + y.toFixed(1) + ')"><circle r="' + r.toFixed(1) + '" fill="#ee2f6b"/><circle r="' + (r * .55).toFixed(1) + '" fill="#ff7aa2"/><circle r="' + (r * .2).toFixed(1) + '" fill="#ffd23a"/></g>';
-    }
-    function lily(cx, cy, rot) {
-      var p = '';
-      for (var k = 0; k < 5; k++) p += '<ellipse cx="0" cy="-6" rx="3.2" ry="7" fill="#ff8a1e" transform="rotate(' + (k * 72 + rot) + ')"/>';
-      return '<g transform="translate(' + cx + ' ' + cy + ')">' + p + '<circle r="2" fill="#b5341a"/><path d="M-8 6 q 4 6 10 4" stroke="#2f8a3a" stroke-width="2" fill="none"/></g>';
-    }
-    var corners = lily(14 + rnd() * 3, 14 + rnd() * 3, rnd() * 60) + lily(106 - rnd() * 3, 14 + rnd() * 3, rnd() * 60) +
-                  lily(14 + rnd() * 3, 156 - rnd() * 3, rnd() * 60) + lily(106 - rnd() * 3, 156 - rnd() * 3, rnd() * 60);
-    var id = 'g' + ((rnd() * 1e6) | 0);
-    return svg('0 0 120 170',
-      '<defs><filter id="' + id + '" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="' + ((rnd() * 99) | 0) + '"/>' +
-      '<feColorMatrix values="0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter></defs>' +
-      '<g filter="url(#' + id + ')">' +
-      '<rect x="0" y="0" width="120" height="170" rx="4" fill="#fbf1dc"/>' +
-      '<g transform="translate(' + mx + ' ' + my + ')"><rect x="6" y="6" width="108" height="158" rx="3" fill="#ff2f8e"/>' +
-      '<rect x="13" y="13" width="94" height="144" rx="30" fill="#ffb02e"/></g>' +
-      '<rect x="16" y="16" width="88" height="138" rx="28" fill="#fbf1dc"/>' +
-      stem + blooms + corners +
-      '<path d="M34 150 h52 l-5 6 l5 6 h-52 l5 -6 z" fill="#ffe7a8" stroke="#2f8a3a" stroke-width="1.2"/>' +
-      '</g>');
-  }
   var BLOSSOM = svg('0 0 80 80',
     '<path d="M40 44 Q14 56 6 40 Q22 30 40 44Z" fill="#2fa84a" stroke="#0f4f22" stroke-width="2"/>' +
     '<path d="M40 44 Q66 60 76 42 Q58 32 40 44Z" fill="#3dc45a" stroke="#0f4f22" stroke-width="2"/>' +
@@ -426,16 +391,6 @@
       while (doc.firstChild) niche.appendChild(doc.firstChild);
       doc.appendChild(niche);
       ['tl', 'tr', 'bl', 'br'].forEach(function (k, i) { doc.appendChild(el('span', 'h-corner ' + k, lotusPic(1031 + i * 7717))); });
-      // the scattered cards live in their own layer just under the panel
-      var deck = el('div', 'h-deck'); deck.setAttribute('aria-hidden', 'true');
-      [[-16, -105, 30], [-6, -92, 290], [8, 100, 10], [3, 112, 300], [-20, -118, 470]].forEach(function (c, i) {
-        var card = el('span', 'h-card', risoCard(2207 + i * 4111));
-        card.style.setProperty('--r', c[0] + 'deg'); card.style.setProperty('--x', c[1] + 'px'); card.style.setProperty('--y', c[2] + 'px');
-        card.dataset.side = c[1] < 0 ? 'l' : 'r'; deck.appendChild(card);
-      });
-      document.body.appendChild(deck);
-      var placeDeck = function () { var r = doc.getBoundingClientRect(); deck.style.left = (r.left + scrollX) + 'px'; deck.style.top = (r.top + scrollY) + 'px'; deck.style.width = r.width + 'px'; deck.style.height = r.height + 'px'; };
-      placeDeck(); addEventListener('resize', placeDeck); setTimeout(placeDeck, 600);
     }
     // Each project gets an oval window: their own photo if there is one, otherwise a rendered everyday object.
     doc.querySelectorAll('h2').forEach(function (h2) {

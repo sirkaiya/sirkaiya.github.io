@@ -639,3 +639,14 @@ html.creative { overflow-x: clip; }
 .creative .paper-sheet { filter: drop-shadow(1px 1px 0.5px rgba(30, 5, 35, .6)) drop-shadow(5px 7px 5px rgba(30, 5, 45, .5)) drop-shadow(10px 16px 18px rgba(20, 0, 40, .35)) !important; }
 .creative .paper-sheet::after { box-shadow: inset -7px -6px 10px -4px rgba(110, 70, 0, .32), inset 5px 5px 8px -5px rgba(255, 255, 230, .55); }
 .creative .niche { overflow: visible !important; }
+
+/* Dec 11: riso flower cards scattered on the lake, tucked under the panel (creative.js risoCard). */
+.h-deck { display: none; }
+.creative .h-deck { display: block; position: absolute; z-index: 2; pointer-events: none; }
+.creative .h-card { position: absolute; width: 150px; top: var(--y); transform: rotate(var(--r));
+  filter: drop-shadow(3px 5px 4px rgba(20, 0, 40, .45)); }
+.creative .h-card[data-side="l"] { left: var(--x); }
+.creative .h-card[data-side="r"] { right: calc(var(--x) * -1); }
+.creative .h-card svg { display: block; width: 100%; height: auto; }
+.creative body:has(.doc.falling) .h-deck { display: none; }
+@media (max-width: 700px) { .creative .h-deck { display: none; } }

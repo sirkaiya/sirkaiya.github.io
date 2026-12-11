@@ -635,3 +635,7 @@ html.creative { overflow-x: clip; }
 /* Straight, untorn edges: same paper and shadow, no tear, no white fibre rim. */
 .creative .paper-sheet::before { content: none !important; }
 .creative .paper-sheet::after { clip-path: none !important; }
+/* Dec 11: the sheet visibly lies on the lace: a tight contact shadow, a soft offset shadow toward the bottom right, and a slight curl (darkened, lifted edges). */
+.creative .paper-sheet { filter: drop-shadow(1px 1px 0.5px rgba(30, 5, 35, .6)) drop-shadow(5px 7px 5px rgba(30, 5, 45, .5)) drop-shadow(10px 16px 18px rgba(20, 0, 40, .35)) !important; }
+.creative .paper-sheet::after { box-shadow: inset -7px -6px 10px -4px rgba(110, 70, 0, .32), inset 5px 5px 8px -5px rgba(255, 255, 230, .55); }
+.creative .niche { overflow: visible !important; }
